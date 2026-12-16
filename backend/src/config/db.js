@@ -15,6 +15,7 @@ const useSSL =
 const pool = new Pool({
   connectionString: process.env.DATABASE_URL,
   ssl: useSSL ? { rejectUnauthorized: false } : false,
+  max: 5,
 });
 
 pool.on("error", (err) => {

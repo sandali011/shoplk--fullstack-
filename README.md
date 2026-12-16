@@ -32,7 +32,7 @@ A full-stack e-commerce web application built with **React 19**, **React Router 
 | **Frontend** | React 19, React Router v8, Tailwind CSS v4, Vite |
 | **Backend** | Node.js, Express 5, `pg`, `bcryptjs`, `jsonwebtoken`, `helmet`, `cors` |
 | **Database** | PostgreSQL (Neon / Supabase / Local PostgreSQL) |
-| **Deployment** | Vercel (Frontend) + Render (Backend) + Neon/Supabase (PostgreSQL) |
+| **Deployment** | Vercel (Frontend + Express Backend) + Neon (Serverless PostgreSQL) |
 
 ---
 
@@ -119,19 +119,19 @@ The app will run at `http://localhost:5173`.
 
 ---
 
-## 🚀 Deployment Guide
+## 🚀 Deployment Guide (100% Free — Vercel + Neon)
 
-1. **PostgreSQL (Neon or Supabase):**
-   - Create a free PostgreSQL database and copy the connection string (`DATABASE_URL`).
-   - Run `npm run db:init` and `npm run db:seed` once against that `DATABASE_URL` (or run `backend/src/db/schema.sql` in the SQL editor).
+1. **PostgreSQL (Neon):**
+   - Create a free PostgreSQL database on [Neon](https://neon.tech) and copy the connection string (`DATABASE_URL`).
+   - Run `npm run db:init` and `npm run db:seed` once against that `DATABASE_URL`.
 
-2. **Backend (Render):**
-   - Connect your GitHub repo on [Render](https://render.com) (using `render.yaml` or a new Web Service with **Root Directory:** `backend`).
+2. **Backend (Vercel):**
+   - Import the same GitHub repo on [Vercel](https://vercel.com) as a new project (`shoplk-backend`) with **Root Directory** set to `backend` and **Production Branch** set to `main`.
    - Set env vars: `DATABASE_URL`, `DB_SSL=true`, `JWT_SECRET`, `CLIENT_URL=https://shoplk-fullstack.vercel.app`.
 
 3. **Frontend (Vercel):**
-   - In your Vercel project settings, set **Root Directory** to `frontend`.
-   - Add environment variable `VITE_API_URL` pointing to your deployed Render backend URL (e.g., `https://shoplk-backend.onrender.com`).
+   - In your existing `shoplk-fullstack` Vercel project settings, set **Production Branch** to `main` and **Root Directory** to `frontend`.
+   - Add environment variable `VITE_API_URL` pointing to your deployed backend Vercel URL (e.g., `https://shoplk-backend.vercel.app`).
    - Redeploy!
 
 ---
