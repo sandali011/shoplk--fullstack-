@@ -1,9 +1,10 @@
 import { useState, useMemo, useRef, useEffect, useDeferredValue } from "react";
+import { API_BASE_URL } from "../api/client";
 import { useFetch } from "../hooks/useFetch";
 import ProductCard from "../components/ProductCard";
 
 function Home() {
-  const { data, loading, error } = useFetch("https://dummyjson.com/products?limit=100");
+  const { data, loading, error } = useFetch(`${API_BASE_URL}/api/products?limit=100`);
 
   const [search, setSearch] = useState("");
   const [category, setCategory] = useState("all");
@@ -20,17 +21,17 @@ function Home() {
   const products = useMemo(() => data?.products ?? [], [data]);
 
   const categories = useMemo(
-    () => ["all", ...new Set(products.map(p => p.category))],
+    () => ["all", ...new Set(products.map((p) => p.category))],
     [products]
   );
 
   const filteredProducts = useMemo(() => {
-    let result = products.filter(p =>
+    let result = products.filter((p) =>
       p.title.toLowerCase().includes(deferredSearch.toLowerCase())
     );
 
     if (category !== "all") {
-      result = result.filter(p => p.category === category);
+      result = result.filter((p) => p.category === category);
     }
 
     if (sort === "low") result = [...result].sort((a, b) => a.price - b.price);
@@ -43,22 +44,21 @@ function Home() {
     <div>
       <h1 className="text-3xl font-bold text-gray-800 mb-6">All Products</h1>
 
-
       <div className="flex flex-col sm:flex-row gap-3 mb-8">
         <input
           ref={searchRef}
           value={search}
-          onChange={e => setSearch(e.target.value)}
+          onChange={(e) => setSearch(e.target.value)}
           placeholder="🔍 Search Product..."
           className="flex-1 border border-gray-300 rounded-lg px-4 py-2 focus:outline-none focus:ring-2 focus:ring-indigo-500"
         />
 
         <select
           value={category}
-          onChange={e => setCategory(e.target.value)}
+          onChange={(e) => setCategory(e.target.value)}
           className="border border-gray-300 rounded-lg px-4 py-2 capitalize"
         >
-          {categories.map(c => (
+          {categories.map((c) => (
             <option key={c} value={c}>
               {c === "all" ? "All categories" : c}
             </option>
@@ -67,7 +67,7 @@ function Home() {
 
         <select
           value={sort}
-          onChange={e => setSort(e.target.value)}
+          onChange={(e) => setSort(e.target.value)}
           className="border border-gray-300 rounded-lg px-4 py-2"
         >
           <option value="default">Sort: Default</option>
@@ -88,16 +88,20 @@ function Home() {
 
       {!loading && !error && (
         <p className="text-sm text-gray-500 mb-4">
-         Numbr of products: <span className="font-bold text-indigo-600">{filteredProducts.length}</span>
+          Number of products:{" "}
+          <span className="font-bold text-indigo-600">{filteredProducts.length}</span>
         </p>
       )}
 
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
-        {filteredProducts.map(product => (
+      <div
+        className={`grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6 transition-opacity ${
+          isStale ? "opacity-60" : "opacity-100"
+        }`}
+      >
+        {filteredProducts.map((product) => (
           <ProductCard key={product.id} product={product} />
         ))}
       </div>
-
     </div>
   );
 }

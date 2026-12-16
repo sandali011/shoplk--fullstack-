@@ -5,7 +5,7 @@ import Modal from "./Modal";
 
 function ProductCard({ product }) {
   const [showAdded, setShowAdded] = useState(false);
-  
+
   const { dispatch } = useCart();
 
   function handleAdd() {
@@ -18,7 +18,7 @@ function ProductCard({ product }) {
         thumbnail: product.thumbnail,
       },
     });
-     setShowAdded(true);
+    setShowAdded(true);
   }
 
   return (
@@ -38,12 +38,13 @@ function ProductCard({ product }) {
 
       <div className="mt-auto pt-3 flex items-center justify-between">
         <span className="text-lg font-bold text-indigo-600">${product.price}</span>
-       
+
         <button
           onClick={handleAdd}
-          className="bg-indigo-600 hover:bg-indigo-700 text-white text-sm px-3 py-1.5 rounded cursor-pointer"
+          disabled={product.stock === 0}
+          className="bg-indigo-600 hover:bg-indigo-700 disabled:bg-gray-300 text-white text-sm px-3 py-1.5 rounded cursor-pointer"
         >
-          Add to Cart
+          {product.stock === 0 ? "Out of Stock" : "Add to Cart"}
         </button>
       </div>
 
@@ -52,7 +53,8 @@ function ProductCard({ product }) {
           <p className="text-5xl mb-3">✅</p>
           <h3 className="text-xl font-bold text-gray-800 mb-2">Successfully Added!</h3>
           <p className="text-sm text-gray-600 mb-6">
-            <span className="font-semibold text-gray-800">"{product.title}"</span> Successfully Added to thr Cart.
+            <span className="font-semibold text-gray-800">&quot;{product.title}&quot;</span>{" "}
+            Successfully Added to the Cart.
           </p>
 
           <button

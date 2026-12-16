@@ -1,9 +1,9 @@
 import { Link, NavLink } from "react-router";
-import { useAuth } from "../context/AuthContext"; 
+import { useAuth } from "../context/AuthContext";
 import { useCart } from "../context/CartContext";
 
 function Navbar() {
-  const { user, logout } = useAuth(); 
+  const { user, logout } = useAuth();
   const { totalItems } = useCart();
 
   const linkClass = ({ isActive }) =>
@@ -30,9 +30,17 @@ function Navbar() {
             )}
           </NavLink>
 
+          {user && (
+            <NavLink to="/orders" className={linkClass}>
+              Orders
+            </NavLink>
+          )}
+
           {user ? (
             <div className="flex items-center gap-3">
-              <span className="hidden sm:inline text-sm text-gray-500">Hi, {user.name}</span>
+              <span className="hidden sm:inline text-sm text-gray-500">
+                Hi, {user.username || user.name}
+              </span>
               <button
                 onClick={logout}
                 className="text-sm bg-gray-100 hover:bg-gray-200 px-3 py-1.5 rounded cursor-pointer"
@@ -41,9 +49,17 @@ function Navbar() {
               </button>
             </div>
           ) : (
-            <NavLink to="/login" className={linkClass}>
-              Login
-            </NavLink>
+            <div className="flex items-center gap-4">
+              <NavLink to="/login" className={linkClass}>
+                Login
+              </NavLink>
+              <NavLink
+                to="/register"
+                className="text-sm bg-indigo-600 hover:bg-indigo-700 text-white px-3 py-1.5 rounded-lg font-medium"
+              >
+                Register
+              </NavLink>
+            </div>
           )}
         </div>
       </div>

@@ -1,119 +1,140 @@
-🌐 Live Demo:https://shoplk-fullstack.vercel.app/
+🌐 Live Demo: https://shoplk-fullstack.vercel.app/
 
-# 🛍️ ShopLK – Modern E-Commerce Web Application
+# 🛍️ ShopLK – Full-Stack E-Commerce Web Application
 
-A full-featured, responsive e-commerce web application built from the ground up using **React 19**, **React Router v8**, and **Tailwind CSS v4**. Powered by the **DummyJSON REST API** for live product data.
+A full-stack e-commerce web application built with **React 19**, **React Router v8**, and **Tailwind CSS v4** on the frontend, and **Node.js**, **Express**, and **PostgreSQL (`pg`)** on the backend.
 
 ---
 
 ## 🚀 Key Features
 
-### 🔍 Real-Time Product Exploration
-- **Debounced Search:** Utilizes React 19's `useDeferredValue` for smooth, lag-free search filtering across 100+ items.
-- **Dynamic Categorization:** Automatically extracts unique categories from products using the JavaScript `Set` data structure.
-- **Price Sorting:** Sort products dynamically (Default, Price: Low → High, Price: High → Low).
-- **Auto-Focus:** Search input is automatically focused on page load via `useRef`.
+### Frontend (`frontend/`)
+- **Product Exploration:** Debounced search (`useDeferredValue`), dynamic category filtering, and price sorting.
+- **Product Details:** Dynamic `/products/:id` view with ratings, stock status, description, and images.
+- **Shopping Cart & Checkout:** Context API + `useReducer` cart state persisted in `localStorage`, connected to real backend order creation.
+- **Authentication:** Real JWT-based Login & Registration (`useActionState`), protected `/cart` and `/orders` routes, and automatic session verification.
+- **Order History:** View all past orders with status badges and itemized totals at `/orders`.
+- **Performance & Resilience:** Lazy-loaded routes with `<Suspense>`, React Portal modals, and `ErrorBoundary`.
 
-### 📦 Interactive Product Details
-- **Dynamic Routing:** Route parameter handling with `/products/:id` using React Router's `useParams`.
-- **Live Details:** Full specifications including star ratings, real-time stock levels, category tags, descriptions, and high-resolution image galleries.
-- **Seamless Navigation:** Smart back-navigation using `useNavigate(-1)`.
-
-### 🛒 Global Shopping Cart System
-- **State Management:** Powered by Context API and the `useReducer` architectural pattern (`ADD`, `CHANGE_QTY`, `REMOVE`, `CLEAR`).
-- **Persistence:** Custom `useLocalStorage` hook keeps the cart state in sync with browser storage (persists on page reloads).
-- **Live Navbar Badge:** Real-time quantity counter displayed across all navigation bars.
-- **Cart Management:** Increment/decrement quantities, individual item removals, and full cart clearing.
-
-### 🔐 Authentication & Protected Routes
-- **Global Auth Context:** Centralized session management via `AuthContext`.
-- **Route Guarding:** `ProtectedRoute` component restricts cart/checkout access to authenticated users only.
-- **Smart Redirection:** Preserves destination intent via route location state, redirecting users directly back to their cart upon successful login.
-- **React 19 Form Actions:** Login form powered by `useActionState` with client-side validation and pending states.
-
-### 🪟 Modals & React Portals
-- **Native Portals:** Rendered outside the React root into `document.body` using `createPortal` to avoid CSS overflow/clipping issues.
-- **Order Confirmation & Success Dialogs:** Two-step checkout flow with order summary and completion screen.
-- **Instant Feedback:** Interactive confirmation modal appears whenever an item is added to the cart.
-- **Accessibility:** Keyboard accessibility with Escape (`ESC`) key dismissal and backdrop click handling.
-
-### ⚡ Performance & Error Resilience
-- **Code Splitting & Lazy Loading:** Pages are chunked and loaded on-demand via `React.lazy` and `<Suspense>` with a custom animated spinner fallback.
-- **Error Boundaries:** Catches runtime rendering exceptions gracefully using a custom class-based `ErrorBoundary` to prevent white-screen crashes.
-- **Custom 404 Page:** Catch-all route (`*`) handling for missing or invalid URLs.
+### Backend (`backend/`)
+- **REST API:** Clean Express 5 architecture with routes, controllers, and centralized error handling.
+- **PostgreSQL Database (`pg`):** Relational schema with `users`, `products`, `orders`, and `order_items`.
+- **ACID Checkout Transactions:** Uses `BEGIN` / `SELECT ... FOR UPDATE` / `COMMIT` to prevent overselling, validate live stock, calculate totals server-side, and deduct stock atomically.
+- **Security:** `bcryptjs` password hashing, JWT authentication middleware, admin role guards, `helmet`, and `cors`.
+- **One-Command Seeding:** Includes `db:init` and `db:seed` scripts to initialize tables and import 100 sample products into PostgreSQL.
 
 ---
 
 ## 🛠️ Tech Stack
 
-- **Framework:** React 19 (Hooks, Portals, Suspense, Actions)
-- **Routing:** React Router v8
-- **Styling:** Tailwind CSS v4, `@tailwindcss/vite`
-- **Build Tool:** Vite
-- **API:** [DummyJSON](https://dummyjson.com/) (Mock REST API)
+| Layer | Technologies |
+| :--- | :--- |
+| **Frontend** | React 19, React Router v8, Tailwind CSS v4, Vite |
+| **Backend** | Node.js, Express 5, `pg`, `bcryptjs`, `jsonwebtoken`, `helmet`, `cors` |
+| **Database** | PostgreSQL (Neon / Supabase / Local PostgreSQL) |
+| **Deployment** | Vercel (Frontend) + Render (Backend) + Neon/Supabase (PostgreSQL) |
 
 ---
 
 ## 📂 Project Architecture
 
 ```text
-src/
-├── main.jsx                 # Application entry point with Providers
-├── App.jsx                  # Root layout, routing, lazy loading & error boundary
-├── index.css                # Global Tailwind CSS imports
-├── hooks/
-│   ├── useFetch.js          # API data fetching with AbortController cleanup
-│   └── useLocalStorage.js   # Browser localStorage state synchronization
-├── context/
-│   ├── AuthContext.jsx      # Global authentication state & helper hooks
-│   └── CartContext.jsx      # Global cart state machine using useReducer
-├── components/
-│   ├── Navbar.jsx           # Global sticky navbar with live cart badge
-│   ├── ProductCard.jsx      # Product card with instant add-to-cart modal
-│   ├── ProtectedRoute.jsx   # Route security gatekeeper
-│   ├── Modal.jsx            # Reusable React Portal dialog
-│   └── ErrorBoundary.jsx    # Class component fallback for runtime errors
-└── pages/
-    ├── Home.jsx             # Catalog with search, filters, sorting & grid
-    ├── ProductDetails.jsx   # Single product view with route parameters
-    ├── Cart.jsx             # Cart management, totals & checkout flow
-    ├── Login.jsx            # React 19 useActionState form with validation
-    └── NotFound.jsx         # Custom 404 page
+shop-lk/
+├── frontend/
+│   ├── public/
+│   ├── src/
+│   │   ├── api/client.js            # Fetch wrapper with Bearer token & error parsing
+│   │   ├── components/              # Navbar, ProductCard, ProtectedRoute, Modal, ErrorBoundary
+│   │   ├── context/                 # AuthContext (JWT), CartContext (useReducer)
+│   │   ├── hooks/                   # useFetch, useLocalStorage
+│   │   └── pages/                   # Home, ProductDetails, Cart, Orders, Login, Register, NotFound
+│   ├── .env.example
+│   ├── vercel.json
+│   └── package.json
+├── backend/
+│   ├── src/
+│   │   ├── config/db.js             # PostgreSQL Pool setup
+│   │   ├── controllers/             # authController, productController, orderController
+│   │   ├── db/                      # schema.sql, initDb.js, seed.js
+│   │   ├── middleware/              # authMiddleware, errorHandler
+│   │   ├── routes/                  # authRoutes, productRoutes, orderRoutes
+│   │   ├── app.js
+│   │   └── server.js
+│   ├── .env.example
+│   └── package.json
+├── render.yaml                      # Render backend deployment blueprint
+└── README.md
 ```
 
 ---
 
-## ⚙️ Getting Started
+## 🔌 REST API Endpoints
+
+| Method | Endpoint | Auth | Description |
+| :--- | :--- | :--- | :--- |
+| `GET` | `/api/health` | Public | Server & PostgreSQL health check |
+| `POST` | `/api/auth/register` | Public | Register a new user account |
+| `POST` | `/api/auth/login` | Public | Login with username or email |
+| `GET` | `/api/auth/me` | Bearer JWT | Get current authenticated user |
+| `GET` | `/api/products` | Public | List products (`?search=&category=&sort=&limit=&offset=`) |
+| `GET` | `/api/products/categories` | Public | List distinct product categories |
+| `GET` | `/api/products/:id` | Public | Get single product details |
+| `POST` | `/api/products` | Admin JWT | Create a new product |
+| `PUT` | `/api/products/:id` | Admin JWT | Update a product |
+| `DELETE` | `/api/products/:id` | Admin JWT | Delete a product |
+| `POST` | `/api/orders` | Bearer JWT | Place order (ACID stock check & deduction) |
+| `GET` | `/api/orders` | Bearer JWT | Get logged-in user's order history |
+| `GET` | `/api/orders/:id` | Bearer JWT | Get details for a specific order |
+
+---
+
+## ⚙️ Local Setup
 
 ### Prerequisites
-- Node.js (version 20 or higher recommended)
-- npm or yarn
+- Node.js 20+
+- PostgreSQL database (Local PostgreSQL, or a free cloud DB from [Neon](https://neon.tech) / [Supabase](https://supabase.com))
 
-### Installation
-1. Clone this repository or download the source code:
-   ```bash
-   git clone https://github.com/your-username/shop-lk.git
-   cd shop-lk
-   ```
+### 1. Setup & Run Backend
+```bash
+cd backend
+npm install
+cp .env.example .env
+```
+Edit `backend/.env` and set your `DATABASE_URL` and `JWT_SECRET`, then initialize and seed the database:
+```bash
+npm run db:init
+npm run db:seed
+npm run dev
+```
+The API will run at `http://localhost:5000`.
 
-2. Install dependencies:
-   ```bash
-   npm install
-   ```
+### 2. Setup & Run Frontend
+```bash
+cd frontend
+npm install
+cp .env.example .env
+npm run dev
+```
+The app will run at `http://localhost:5173`.
 
-3. Run the development server:
-   ```bash
-   npm run dev
-   ```
-   Open [http://localhost:5173](http://localhost:5173) in your browser.
+---
 
-4. Build for production:
-   ```bash
-   npm run build
-   ```
-   Produces an optimized production build in the `dist` folder.
+## 🚀 Deployment Guide
+
+1. **PostgreSQL (Neon or Supabase):**
+   - Create a free PostgreSQL database and copy the connection string (`DATABASE_URL`).
+   - Run `npm run db:init` and `npm run db:seed` once against that `DATABASE_URL` (or run `backend/src/db/schema.sql` in the SQL editor).
+
+2. **Backend (Render):**
+   - Connect your GitHub repo on [Render](https://render.com) (using `render.yaml` or a new Web Service with **Root Directory:** `backend`).
+   - Set env vars: `DATABASE_URL`, `DB_SSL=true`, `JWT_SECRET`, `CLIENT_URL=https://shoplk-fullstack.vercel.app`.
+
+3. **Frontend (Vercel):**
+   - In your Vercel project settings, set **Root Directory** to `frontend`.
+   - Add environment variable `VITE_API_URL` pointing to your deployed Render backend URL (e.g., `https://shoplk-backend.onrender.com`).
+   - Redeploy!
 
 ---
 
 ## 📄 License
-This project is open-source and available under the [MIT License](LICENSE).
+This project is open-source and available under the MIT License.
