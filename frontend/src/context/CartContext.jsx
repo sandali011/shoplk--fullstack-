@@ -5,23 +5,42 @@ const CartContext = createContext(null);
 function cartReducer(state, action) {
   switch (action.type) {
     case "ADD": {
-      const exists = state.find(item => item.id === action.product.id);
+      const addQty = Math.max(1, Number(action.qty) || 1);
+      const maxStock =
+        typeof action.product.stock === "number" && action.product.stock > 0
+          ? action.product.stock
+          : Infinity;
+
+      const exists = state.find((item) => item.id === action.product.id);
       if (exists) {
-        return state.map(item =>
-          item.id === action.product.id ? { ...item, qty: item.qty + 1 } : item
-        );
+        return state.map((item) => {
+          if (item.id !== action.product.id) return item;
+          const limit =
+            typeof action.product.stock === "number"
+              ? action.product.stock
+              : typeof item.stock === "number"
+              ? item.stock
+              : Infinity;
+          return {
+            ...item,
+            stock: action.product.stock ?? item.stock,
+            qty: Math.min(limit, item.qty + addQty),
+          };
+        });
       }
-      
-      return [...state, { ...action.product, qty: 1 }];
+
+      return [...state, { ...action.product, qty: Math.min(maxStock, addQty) }];
     }
     case "CHANGE_QTY":
       return state
-        .map(item =>
-          item.id === action.id ? { ...item, qty: item.qty + action.amount } : item
-        )
-        .filter(item => item.qty > 0); 
+        .map((item) => {
+          if (item.id !== action.id) return item;
+          const limit = typeof item.stock === "number" && item.stock > 0 ? item.stock : Infinity;
+          return { ...item, qty: Math.min(limit, item.qty + action.amount) };
+        })
+        .filter((item) => item.qty > 0);
     case "REMOVE":
-      return state.filter(item => item.id !== action.id);
+      return state.filter((item) => item.id !== action.id);
     case "CLEAR":
       return [];
     default:

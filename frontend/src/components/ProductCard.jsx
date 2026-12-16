@@ -2,11 +2,32 @@ import { useState } from "react";
 import { Link } from "react-router";
 import { useCart } from "../context/CartContext";
 import Modal from "./Modal";
+import { StarMeter } from "./StarRating";
+
+function getStockBadge(stock) {
+  if (stock <= 0) {
+    return {
+      text: "Out of Stock",
+      className: "bg-red-50 text-red-600 border-red-200",
+    };
+  }
+  if (stock <= 5) {
+    return {
+      text: `Only ${stock} left`,
+      className: "bg-amber-50 text-amber-700 border-amber-200",
+    };
+  }
+  return {
+    text: `In Stock: ${stock}`,
+    className: "bg-emerald-50 text-emerald-700 border-emerald-200",
+  };
+}
 
 function ProductCard({ product }) {
   const [showAdded, setShowAdded] = useState(false);
 
   const { dispatch } = useCart();
+  const stockBadge = getStockBadge(product.stock);
 
   function handleAdd() {
     dispatch({
@@ -16,33 +37,51 @@ function ProductCard({ product }) {
         title: product.title,
         price: product.price,
         thumbnail: product.thumbnail,
+        stock: product.stock,
       },
+      qty: 1,
     });
     setShowAdded(true);
   }
 
   return (
     <div className="bg-white rounded-xl shadow hover:shadow-lg transition p-4 flex flex-col">
-      <Link to={`/products/${product.id}`}>
+      <div className="flex items-center justify-between gap-2 mb-2">
+        <span className="text-xs text-gray-500 capitalize">{product.category}</span>
+        <span
+          className={`text-xs font-medium px-2 py-0.5 rounded-full border ${stockBadge.className}`}
+        >
+          {stockBadge.text}
+        </span>
+      </div>
+
+      <Link to={`/products/${product.id}`} className="group">
         <img
           src={product.thumbnail}
           alt={product.title}
           loading="lazy"
-          className="w-full h-40 object-contain mb-3"
+          className="w-full h-40 object-contain mb-3 group-hover:scale-105 transition-transform"
         />
-        <h3 className="font-semibold text-gray-800 line-clamp-1 hover:text-indigo-600">
+        <h3 className="font-semibold text-gray-800 line-clamp-1 group-hover:text-indigo-600">
           {product.title}
         </h3>
       </Link>
-      <p className="text-sm text-gray-500 capitalize">{product.category}</p>
+
+      <div className="mt-1.5">
+        <StarMeter
+          value={product.rating}
+          size="0.95rem"
+          count={product.review_count > 0 ? product.review_count : null}
+        />
+      </div>
 
       <div className="mt-auto pt-3 flex items-center justify-between">
-        <span className="text-lg font-bold text-indigo-600">${product.price}</span>
+        <span className="text-lg font-bold text-indigo-600">${Number(product.price).toFixed(2)}</span>
 
         <button
           onClick={handleAdd}
           disabled={product.stock === 0}
-          className="bg-indigo-600 hover:bg-indigo-700 disabled:bg-gray-300 text-white text-sm px-3 py-1.5 rounded cursor-pointer"
+          className="bg-indigo-600 hover:bg-indigo-700 disabled:bg-gray-300 text-white text-sm px-3 py-1.5 rounded-lg font-medium cursor-pointer"
         >
           {product.stock === 0 ? "Out of Stock" : "Add to Cart"}
         </button>
@@ -54,15 +93,24 @@ function ProductCard({ product }) {
           <h3 className="text-xl font-bold text-gray-800 mb-2">Successfully Added!</h3>
           <p className="text-sm text-gray-600 mb-6">
             <span className="font-semibold text-gray-800">&quot;{product.title}&quot;</span>{" "}
-            Successfully Added to the Cart.
+            added to your cart.
           </p>
 
-          <button
-            onClick={() => setShowAdded(false)}
-            className="w-full py-2 bg-indigo-600 hover:bg-indigo-700 text-white rounded-lg font-semibold cursor-pointer"
-          >
-            OK
-          </button>
+          <div className="flex gap-2">
+            <button
+              onClick={() => setShowAdded(false)}
+              className="flex-1 py-2 bg-gray-100 hover:bg-gray-200 text-gray-700 rounded-lg font-semibold cursor-pointer"
+            >
+              Keep Shopping
+            </button>
+            <Link
+              to="/cart"
+              onClick={() => setShowAdded(false)}
+              className="flex-1 py-2 bg-indigo-600 hover:bg-indigo-700 text-white rounded-lg font-semibold text-center"
+            >
+              View Cart
+            </Link>
+          </div>
         </div>
       </Modal>
     </div>

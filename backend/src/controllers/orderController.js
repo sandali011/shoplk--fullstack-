@@ -1,10 +1,79 @@
 import pool from "../config/db.js";
 
+const ORDER_SELECT_COLUMNS = `
+  id, user_id, total_price, status,
+  customer_name, phone, shipping_address, city, postal_code,
+  payment_method, payment_status, card_last4, order_notes, created_at
+`;
+
 export async function createOrder(req, res, next) {
   const rawItems = req.body.items;
 
   if (!Array.isArray(rawItems) || rawItems.length === 0) {
     return res.status(400).json({ message: "Order must contain at least one item" });
+  }
+
+  // Validate shipping & payment details
+  const customerName = String(req.body.customerName || "").trim();
+  const phone = String(req.body.phone || "").trim();
+  const shippingAddress = String(req.body.shippingAddress || "").trim();
+  const city = String(req.body.city || "").trim();
+  const postalCode = String(req.body.postalCode || "").trim();
+  const orderNotes = String(req.body.orderNotes || "").trim();
+  const paymentMethod = String(req.body.paymentMethod || "cod").trim().toLowerCase();
+
+  const errors = {};
+  if (customerName.length < 2) {
+    errors.customerName = "Full name is required (at least 2 characters)";
+  }
+  if (phone.replace(/\D/g, "").length < 7) {
+    errors.phone = "Please enter a valid phone number";
+  }
+  if (shippingAddress.length < 5) {
+    errors.shippingAddress = "Please enter your delivery address";
+  }
+  if (city.length < 2) {
+    errors.city = "City is required";
+  }
+  if (!["cod", "card"].includes(paymentMethod)) {
+    errors.paymentMethod = "Payment method must be Cash on Delivery or Card";
+  }
+
+  let cardLast4 = null;
+  let paymentStatus = "pending";
+
+  if (paymentMethod === "card") {
+    const card = req.body.cardDetails || {};
+    const cardHolder = String(card.cardHolder || "").trim();
+    const cardNumberDigits = String(card.cardNumber || "").replace(/\D/g, "");
+    const expiry = String(card.expiry || "").trim();
+    const cvvDigits = String(card.cvv || "").replace(/\D/g, "");
+
+    if (cardHolder.length < 2) {
+      errors.cardHolder = "Cardholder name is required";
+    }
+    if (cardNumberDigits.length < 13 || cardNumberDigits.length > 19) {
+      errors.cardNumber = "Enter a valid 16-digit card number";
+    }
+    const expiryMatch = /^(0[1-9]|1[0-2])\/(\d{2})$/.exec(expiry);
+    if (!expiryMatch) {
+      errors.expiry = "Enter expiry in MM/YY format";
+    }
+    if (cvvDigits.length < 3 || cvvDigits.length > 4) {
+      errors.cvv = "Enter a valid 3 or 4 digit CVV";
+    }
+
+    if (cardNumberDigits.length >= 4) {
+      cardLast4 = cardNumberDigits.slice(-4);
+    }
+    paymentStatus = "paid";
+  }
+
+  if (Object.keys(errors).length > 0) {
+    return res.status(400).json({
+      message: "Please check your delivery and payment details",
+      errors,
+    });
   }
 
   // Merge duplicate product IDs in the request and validate quantities
@@ -76,10 +145,26 @@ export async function createOrder(req, res, next) {
     totalPrice = Number(totalPrice.toFixed(2));
 
     const orderRes = await client.query(
-      `INSERT INTO orders (user_id, total_price, status)
-       VALUES ($1, $2, 'confirmed')
-       RETURNING id, user_id, total_price, status, created_at`,
-      [req.user.id, totalPrice]
+      `INSERT INTO orders (
+         user_id, total_price, status,
+         customer_name, phone, shipping_address, city, postal_code,
+         payment_method, payment_status, card_last4, order_notes
+       )
+       VALUES ($1, $2, 'confirmed', $3, $4, $5, $6, $7, $8, $9, $10, $11)
+       RETURNING ${ORDER_SELECT_COLUMNS}`,
+      [
+        req.user.id,
+        totalPrice,
+        customerName,
+        phone,
+        shippingAddress,
+        city,
+        postalCode,
+        paymentMethod,
+        paymentStatus,
+        cardLast4,
+        orderNotes,
+      ]
     );
 
     const order = orderRes.rows[0];
@@ -114,7 +199,7 @@ export async function createOrder(req, res, next) {
 export async function getMyOrders(req, res, next) {
   try {
     const ordersRes = await pool.query(
-      `SELECT id, user_id, total_price, status, created_at
+      `SELECT ${ORDER_SELECT_COLUMNS}
        FROM orders
        WHERE user_id = $1
        ORDER BY created_at DESC`,
@@ -162,7 +247,7 @@ export async function getOrderById(req, res, next) {
     }
 
     const orderRes = await pool.query(
-      "SELECT id, user_id, total_price, status, created_at FROM orders WHERE id = $1",
+      `SELECT ${ORDER_SELECT_COLUMNS} FROM orders WHERE id = $1`,
       [id]
     );
 
@@ -191,5 +276,77 @@ export async function getOrderById(req, res, next) {
     });
   } catch (err) {
     next(err);
+  }
+}
+
+export async function cancelOrder(req, res, next) {
+  const id = Number.parseInt(req.params.id, 10);
+  if (!Number.isInteger(id) || id <= 0) {
+    return res.status(400).json({ message: "Invalid order ID" });
+  }
+
+  const client = await pool.connect();
+
+  try {
+    await client.query("BEGIN");
+
+    const orderRes = await client.query(
+      `SELECT ${ORDER_SELECT_COLUMNS} FROM orders WHERE id = $1 FOR UPDATE`,
+      [id]
+    );
+
+    if (orderRes.rows.length === 0) {
+      await client.query("ROLLBACK");
+      return res.status(404).json({ message: "Order not found" });
+    }
+
+    const order = orderRes.rows[0];
+    if (order.user_id !== req.user.id && req.user.role !== "admin") {
+      await client.query("ROLLBACK");
+      return res.status(403).json({ message: "Not authorized to cancel this order" });
+    }
+
+    if (!["pending", "confirmed"].includes(order.status)) {
+      await client.query("ROLLBACK");
+      return res.status(400).json({
+        message: `Cannot cancel an order that is already ${order.status}`,
+      });
+    }
+
+    const itemsRes = await client.query(
+      "SELECT id, product_id, title, thumbnail, unit_price, qty FROM order_items WHERE order_id = $1",
+      [order.id]
+    );
+
+    // Restore stock for each cancelled item
+    for (const item of itemsRes.rows) {
+      await client.query("UPDATE products SET stock = stock + $1 WHERE id = $2", [
+        item.qty,
+        item.product_id,
+      ]);
+    }
+
+    const updatedRes = await client.query(
+      `UPDATE orders
+       SET status = 'cancelled',
+           payment_status = CASE WHEN payment_status = 'paid' THEN 'refunded' ELSE payment_status END
+       WHERE id = $1
+       RETURNING ${ORDER_SELECT_COLUMNS}`,
+      [order.id]
+    );
+
+    await client.query("COMMIT");
+
+    res.json({
+      order: {
+        ...updatedRes.rows[0],
+        items: itemsRes.rows,
+      },
+    });
+  } catch (err) {
+    await client.query("ROLLBACK").catch(() => {});
+    next(err);
+  } finally {
+    client.release();
   }
 }

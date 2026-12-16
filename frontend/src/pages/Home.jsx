@@ -9,6 +9,7 @@ function Home() {
   const [search, setSearch] = useState("");
   const [category, setCategory] = useState("all");
   const [sort, setSort] = useState("default");
+  const [inStockOnly, setInStockOnly] = useState(false);
   const searchRef = useRef(null);
 
   const deferredSearch = useDeferredValue(search);
@@ -20,9 +21,17 @@ function Home() {
 
   const products = useMemo(() => data?.products ?? [], [data]);
 
+  const categoryCounts = useMemo(() => {
+    const counts = new Map();
+    for (const p of products) {
+      counts.set(p.category, (counts.get(p.category) || 0) + 1);
+    }
+    return counts;
+  }, [products]);
+
   const categories = useMemo(
-    () => ["all", ...new Set(products.map((p) => p.category))],
-    [products]
+    () => ["all", ...Array.from(categoryCounts.keys()).sort()],
+    [categoryCounts]
   );
 
   const filteredProducts = useMemo(() => {
@@ -34,33 +43,42 @@ function Home() {
       result = result.filter((p) => p.category === category);
     }
 
+    if (inStockOnly) {
+      result = result.filter((p) => p.stock > 0);
+    }
+
     if (sort === "low") result = [...result].sort((a, b) => a.price - b.price);
     if (sort === "high") result = [...result].sort((a, b) => b.price - a.price);
+    if (sort === "rating") result = [...result].sort((a, b) => b.rating - a.rating);
 
     return result;
-  }, [products, deferredSearch, category, sort]);
+  }, [products, deferredSearch, category, inStockOnly, sort]);
 
   return (
     <div>
       <h1 className="text-3xl font-bold text-gray-800 mb-6">All Products</h1>
 
-      <div className="flex flex-col sm:flex-row gap-3 mb-8">
+      <div className="flex flex-col sm:flex-row flex-wrap gap-3 mb-6">
         <input
           ref={searchRef}
           value={search}
           onChange={(e) => setSearch(e.target.value)}
+          enterKeyHint="search"
           placeholder="🔍 Search Product..."
-          className="flex-1 border border-gray-300 rounded-lg px-4 py-2 focus:outline-none focus:ring-2 focus:ring-indigo-500"
+          className="flex-1 min-w-48 border border-gray-300 rounded-lg px-4 py-2 focus:outline-none focus:ring-2 focus:ring-indigo-500 bg-white"
         />
 
         <select
           value={category}
           onChange={(e) => setCategory(e.target.value)}
-          className="border border-gray-300 rounded-lg px-4 py-2 capitalize"
+          aria-label="Filter by category"
+          className="border border-gray-300 rounded-lg px-4 py-2 capitalize bg-white"
         >
           {categories.map((c) => (
             <option key={c} value={c}>
-              {c === "all" ? "All categories" : c}
+              {c === "all"
+                ? `All categories (${products.length})`
+                : `${c} (${categoryCounts.get(c) || 0})`}
             </option>
           ))}
         </select>
@@ -68,12 +86,24 @@ function Home() {
         <select
           value={sort}
           onChange={(e) => setSort(e.target.value)}
-          className="border border-gray-300 rounded-lg px-4 py-2"
+          aria-label="Sort products"
+          className="border border-gray-300 rounded-lg px-4 py-2 bg-white"
         >
           <option value="default">Sort: Default</option>
           <option value="low">Price: Low → High</option>
           <option value="high">Price: High → Low</option>
+          <option value="rating">Top Rated ⭐</option>
         </select>
+
+        <label className="inline-flex items-center gap-2 border border-gray-300 rounded-lg px-4 py-2 bg-white text-sm text-gray-700 cursor-pointer select-none">
+          <input
+            type="checkbox"
+            checked={inStockOnly}
+            onChange={(e) => setInStockOnly(e.target.checked)}
+            className="accent-indigo-600 w-4 h-4"
+          />
+          In Stock Only
+        </label>
       </div>
 
       {loading && <p className="text-center text-gray-500 py-10">Loading products...</p>}
@@ -88,8 +118,9 @@ function Home() {
 
       {!loading && !error && (
         <p className="text-sm text-gray-500 mb-4">
-          Number of products:{" "}
-          <span className="font-bold text-indigo-600">{filteredProducts.length}</span>
+          Showing{" "}
+          <span className="font-bold text-indigo-600">{filteredProducts.length}</span> of{" "}
+          {products.length} products
         </p>
       )}
 

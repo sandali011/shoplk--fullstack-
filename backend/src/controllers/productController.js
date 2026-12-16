@@ -5,6 +5,7 @@ export async function getProducts(req, res, next) {
     const search = String(req.query.search || "").trim();
     const category = String(req.query.category || "").trim();
     const sort = String(req.query.sort || "default").trim();
+    const inStockOnly = req.query.inStock === "true";
     const limit = Math.min(200, Math.max(1, parseInt(req.query.limit, 10) || 100));
     const offset = Math.max(0, parseInt(req.query.offset, 10) || 0);
 
@@ -13,30 +14,36 @@ export async function getProducts(req, res, next) {
 
     if (search) {
       params.push(`%${search}%`);
-      conditions.push(`(title ILIKE $${params.length} OR description ILIKE $${params.length})`);
+      conditions.push(`(p.title ILIKE $${params.length} OR p.description ILIKE $${params.length})`);
     }
 
     if (category && category !== "all") {
       params.push(category);
-      conditions.push(`LOWER(category) = LOWER($${params.length})`);
+      conditions.push(`LOWER(p.category) = LOWER($${params.length})`);
+    }
+
+    if (inStockOnly) {
+      conditions.push("p.stock > 0");
     }
 
     const whereClause = conditions.length > 0 ? `WHERE ${conditions.join(" AND ")}` : "";
 
-    let orderBy = "ORDER BY id ASC";
-    if (sort === "low") orderBy = "ORDER BY price ASC, id ASC";
-    else if (sort === "high") orderBy = "ORDER BY price DESC, id ASC";
-    else if (sort === "rating") orderBy = "ORDER BY rating DESC, id ASC";
+    let orderBy = "ORDER BY p.id ASC";
+    if (sort === "low") orderBy = "ORDER BY p.price ASC, p.id ASC";
+    else if (sort === "high") orderBy = "ORDER BY p.price DESC, p.id ASC";
+    else if (sort === "rating") orderBy = "ORDER BY p.rating DESC, p.id ASC";
 
     const countResult = await pool.query(
-      `SELECT COUNT(*)::int AS total FROM products ${whereClause}`,
+      `SELECT COUNT(*)::int AS total FROM products p ${whereClause}`,
       params
     );
 
     const dataParams = [...params, limit, offset];
     const productsResult = await pool.query(
-      `SELECT id, title, description, category, price, rating, stock, thumbnail, images, created_at
-       FROM products
+      `SELECT p.id, p.title, p.description, p.category, p.price, p.rating, p.stock,
+              p.thumbnail, p.images, p.created_at,
+              (SELECT COUNT(*)::int FROM reviews r WHERE r.product_id = p.id) AS review_count
+       FROM products p
        ${whereClause}
        ${orderBy}
        LIMIT $${dataParams.length - 1} OFFSET $${dataParams.length}`,
@@ -73,9 +80,11 @@ export async function getProductById(req, res, next) {
     }
 
     const result = await pool.query(
-      `SELECT id, title, description, category, price, rating, stock, thumbnail, images, created_at
-       FROM products
-       WHERE id = $1`,
+      `SELECT p.id, p.title, p.description, p.category, p.price, p.rating, p.stock,
+              p.thumbnail, p.images, p.created_at,
+              (SELECT COUNT(*)::int FROM reviews r WHERE r.product_id = p.id) AS review_count
+       FROM products p
+       WHERE p.id = $1`,
       [id]
     );
 
