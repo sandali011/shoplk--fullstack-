@@ -44,14 +44,11 @@ function Login() {
   });
 
   return (
-    <div className="max-w-sm mx-auto bg-white border border-stone-200 p-8 mt-8">
-      <p className="text-[0.6875rem] uppercase tracking-[0.18em] text-stone-500 text-center mb-1">
-        Member Access
-      </p>
-      <h1 className="text-2xl font-semibold text-stone-900 mb-6 text-center">Sign In</h1>
+    <div className="max-w-sm mx-auto bg-white rounded-2xl shadow p-8 mt-10">
+      <h1 className="text-2xl font-bold text-gray-800 mb-6 text-center">Login</h1>
 
       {state.formError && (
-        <p className="mb-4 text-sm text-red-700 bg-red-50 border border-red-200 px-3 py-2 text-center">
+        <p className="mb-4 text-sm text-red-600 bg-red-50 border border-red-200 rounded-lg px-3 py-2 text-center">
           {state.formError}
         </p>
       )}
@@ -62,12 +59,11 @@ function Login() {
             name="identifier"
             defaultValue={state.identifier}
             autoFocus
-            autoComplete="username"
             placeholder="Username or Email"
-            className="w-full border border-stone-300 px-4 py-2.5 text-sm focus:outline-none focus:border-stone-900"
+            className="w-full border border-gray-300 rounded-lg px-4 py-2 focus:outline-none focus:ring-2 focus:ring-indigo-500"
           />
           {state.errors.identifier && (
-            <p className="text-red-600 text-xs mt-1">{state.errors.identifier}</p>
+            <p className="text-red-500 text-sm mt-1">{state.errors.identifier}</p>
           )}
         </div>
 
@@ -75,30 +71,29 @@ function Login() {
           <input
             name="password"
             type="password"
-            autoComplete="current-password"
             placeholder="Password"
-            className="w-full border border-stone-300 px-4 py-2.5 text-sm focus:outline-none focus:border-stone-900"
+            className="w-full border border-gray-300 rounded-lg px-4 py-2 focus:outline-none focus:ring-2 focus:ring-indigo-500"
           />
           {state.errors.password && (
-            <p className="text-red-600 text-xs mt-1">{state.errors.password}</p>
+            <p className="text-red-500 text-sm mt-1">{state.errors.password}</p>
           )}
         </div>
 
         <button
           type="submit"
           disabled={isPending}
-          className="bg-stone-900 hover:bg-stone-800 disabled:bg-stone-300 text-white py-3 text-xs uppercase tracking-[0.16em] font-semibold cursor-pointer"
+          className="bg-indigo-600 hover:bg-indigo-700 disabled:bg-indigo-300 text-white py-2 rounded-lg font-semibold cursor-pointer"
         >
-          {isPending ? "Signing in..." : "Sign In"}
+          {isPending ? "Logging in..." : "Login"}
         </button>
       </form>
 
-      <p className="text-sm text-stone-600 text-center mt-5">
+      <p className="text-sm text-gray-600 text-center mt-5">
         Don&apos;t have an account?{" "}
         <Link
           to="/register"
           state={{ from }}
-          className="text-stone-900 hover:underline font-semibold"
+          className="text-indigo-600 hover:underline font-semibold"
         >
           Register
         </Link>

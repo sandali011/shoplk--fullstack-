@@ -3,7 +3,6 @@ import { Link, useNavigate } from "react-router";
 import { apiRequest } from "../api/client";
 import { useAuth } from "../context/AuthContext";
 import { useCart } from "../context/CartContext";
-import { useCurrency } from "../context/CurrencyContext";
 import Modal from "../components/Modal";
 
 function formatCardNumber(value) {
@@ -22,7 +21,6 @@ function formatExpiry(value) {
 function Checkout() {
   const { cart, dispatch, totalPrice, totalItems } = useCart();
   const { user, token, logout } = useAuth();
-  const { formatPrice } = useCurrency();
   const navigate = useNavigate();
 
   const [customerName, setCustomerName] = useState(user?.username || "");
@@ -45,13 +43,10 @@ function Checkout() {
 
   if (cart.length === 0 && !placedOrder) {
     return (
-      <div className="text-center py-24 bg-white border border-stone-200 p-8">
-        <p className="text-2xl font-semibold text-stone-900 mb-4">Your Bag Is Empty</p>
-        <Link
-          to="/"
-          className="inline-block bg-stone-900 hover:bg-stone-800 text-white px-6 py-3 text-xs uppercase tracking-[0.14em] font-semibold"
-        >
-          Browse Collection &rarr;
+      <div className="text-center py-20">
+        <p className="text-2xl text-gray-500 mb-4">Your Cart Is Empty 🛒</p>
+        <Link to="/" className="text-indigo-600 hover:underline font-semibold">
+          Browse Products →
         </Link>
       </div>
     );
@@ -154,37 +149,29 @@ function Checkout() {
 
   return (
     <div>
-      <div className="flex items-end justify-between pb-4 border-b border-stone-200 mb-8">
-        <div>
-          <p className="text-[0.6875rem] uppercase tracking-[0.18em] text-stone-500 font-medium mb-1">
-            Order Dispatch
-          </p>
-          <h1 className="text-2xl sm:text-3xl font-semibold tracking-tight text-stone-900">
-            Checkout
-          </h1>
-        </div>
-        <Link to="/cart" className="text-xs uppercase tracking-[0.12em] text-stone-600 hover:text-stone-900 underline">
-          ← Back to Bag
+      <div className="flex items-center justify-between mb-6">
+        <h1 className="text-3xl font-bold text-gray-800">Checkout</h1>
+        <Link to="/cart" className="text-sm text-indigo-600 hover:underline font-medium">
+          ← Back to Cart
         </Link>
       </div>
 
       {formError && (
-        <div className="mb-6 text-sm text-red-700 bg-red-50 border border-red-200 px-4 py-3">
+        <div className="mb-6 text-sm text-red-700 bg-red-50 border border-red-200 rounded-xl px-4 py-3">
           ⚠️ {formError}
         </div>
       )}
 
       <form onSubmit={handleSubmit} noValidate className="grid lg:grid-cols-3 gap-8 items-start">
+        {/* Left 2 Columns: Shipping & Payment */}
         <div className="lg:col-span-2 space-y-6">
           {/* 1. Delivery Details */}
-          <section className="bg-white border border-stone-200 p-6 space-y-4">
-            <h2 className="text-sm uppercase tracking-[0.14em] font-semibold text-stone-900 pb-3 border-b border-stone-100">
-              1. Delivery Information
-            </h2>
+          <section className="bg-white rounded-2xl shadow p-6 space-y-4">
+            <h2 className="text-xl font-bold text-gray-800">1. Delivery Information</h2>
 
             <div className="grid sm:grid-cols-2 gap-4">
               <div>
-                <label htmlFor="customer-name" className="block text-xs uppercase tracking-[0.1em] font-medium text-stone-700 mb-1.5">
+                <label htmlFor="customer-name" className="block text-sm font-medium text-gray-700 mb-1">
                   Full Name *
                 </label>
                 <input
@@ -197,15 +184,15 @@ function Checkout() {
                   value={customerName}
                   onChange={(e) => setCustomerName(e.target.value)}
                   placeholder="e.g. Sandali Aloka"
-                  className="w-full border border-stone-300 px-3.5 py-2.5 text-sm focus:outline-none focus:border-stone-900"
+                  className="w-full border border-gray-300 rounded-lg px-3.5 py-2.5 focus:outline-none focus:ring-2 focus:ring-indigo-500"
                 />
                 {fieldErrors.customerName && (
-                  <p className="text-red-600 text-xs mt-1">{fieldErrors.customerName}</p>
+                  <p className="text-red-500 text-xs mt-1">{fieldErrors.customerName}</p>
                 )}
               </div>
 
               <div>
-                <label htmlFor="customer-phone" className="block text-xs uppercase tracking-[0.1em] font-medium text-stone-700 mb-1.5">
+                <label htmlFor="customer-phone" className="block text-sm font-medium text-gray-700 mb-1">
                   Phone Number *
                 </label>
                 <input
@@ -218,16 +205,16 @@ function Checkout() {
                   value={phone}
                   onChange={(e) => setPhone(e.target.value)}
                   placeholder="e.g. 077 123 4567"
-                  className="w-full border border-stone-300 px-3.5 py-2.5 text-sm focus:outline-none focus:border-stone-900"
+                  className="w-full border border-gray-300 rounded-lg px-3.5 py-2.5 focus:outline-none focus:ring-2 focus:ring-indigo-500"
                 />
                 {fieldErrors.phone && (
-                  <p className="text-red-600 text-xs mt-1">{fieldErrors.phone}</p>
+                  <p className="text-red-500 text-xs mt-1">{fieldErrors.phone}</p>
                 )}
               </div>
             </div>
 
             <div>
-              <label htmlFor="shipping-address" className="block text-xs uppercase tracking-[0.1em] font-medium text-stone-700 mb-1.5">
+              <label htmlFor="shipping-address" className="block text-sm font-medium text-gray-700 mb-1">
                 Street Address *
               </label>
               <textarea
@@ -239,16 +226,16 @@ function Checkout() {
                 value={shippingAddress}
                 onChange={(e) => setShippingAddress(e.target.value)}
                 placeholder="House No, Street Name, Apartment / Lane"
-                className="w-full border border-stone-300 px-3.5 py-2.5 text-sm focus:outline-none focus:border-stone-900"
+                className="w-full border border-gray-300 rounded-lg px-3.5 py-2.5 focus:outline-none focus:ring-2 focus:ring-indigo-500"
               />
               {fieldErrors.shippingAddress && (
-                <p className="text-red-600 text-xs mt-1">{fieldErrors.shippingAddress}</p>
+                <p className="text-red-500 text-xs mt-1">{fieldErrors.shippingAddress}</p>
               )}
             </div>
 
             <div className="grid sm:grid-cols-2 gap-4">
               <div>
-                <label htmlFor="shipping-city" className="block text-xs uppercase tracking-[0.1em] font-medium text-stone-700 mb-1.5">
+                <label htmlFor="shipping-city" className="block text-sm font-medium text-gray-700 mb-1">
                   City *
                 </label>
                 <input
@@ -261,15 +248,15 @@ function Checkout() {
                   value={city}
                   onChange={(e) => setCity(e.target.value)}
                   placeholder="e.g. Colombo"
-                  className="w-full border border-stone-300 px-3.5 py-2.5 text-sm focus:outline-none focus:border-stone-900"
+                  className="w-full border border-gray-300 rounded-lg px-3.5 py-2.5 focus:outline-none focus:ring-2 focus:ring-indigo-500"
                 />
                 {fieldErrors.city && (
-                  <p className="text-red-600 text-xs mt-1">{fieldErrors.city}</p>
+                  <p className="text-red-500 text-xs mt-1">{fieldErrors.city}</p>
                 )}
               </div>
 
               <div>
-                <label htmlFor="shipping-postal" className="block text-xs uppercase tracking-[0.1em] font-medium text-stone-700 mb-1.5">
+                <label htmlFor="shipping-postal" className="block text-sm font-medium text-gray-700 mb-1">
                   Postal Code (optional)
                 </label>
                 <input
@@ -281,13 +268,13 @@ function Checkout() {
                   value={postalCode}
                   onChange={(e) => setPostalCode(e.target.value)}
                   placeholder="e.g. 00100"
-                  className="w-full border border-stone-300 px-3.5 py-2.5 text-sm focus:outline-none focus:border-stone-900"
+                  className="w-full border border-gray-300 rounded-lg px-3.5 py-2.5 focus:outline-none focus:ring-2 focus:ring-indigo-500"
                 />
               </div>
             </div>
 
             <div>
-              <label htmlFor="order-notes" className="block text-xs uppercase tracking-[0.1em] font-medium text-stone-700 mb-1.5">
+              <label htmlFor="order-notes" className="block text-sm font-medium text-gray-700 mb-1">
                 Delivery Notes (optional)
               </label>
               <input
@@ -297,25 +284,23 @@ function Checkout() {
                 value={orderNotes}
                 onChange={(e) => setOrderNotes(e.target.value)}
                 placeholder="e.g. Please call upon arrival"
-                className="w-full border border-stone-300 px-3.5 py-2.5 text-sm focus:outline-none focus:border-stone-900"
+                className="w-full border border-gray-300 rounded-lg px-3.5 py-2.5 focus:outline-none focus:ring-2 focus:ring-indigo-500"
               />
             </div>
           </section>
 
           {/* 2. Payment Method */}
-          <section className="bg-white border border-stone-200 p-6 space-y-4">
-            <h2 className="text-sm uppercase tracking-[0.14em] font-semibold text-stone-900 pb-3 border-b border-stone-100">
-              2. Payment Method
-            </h2>
+          <section className="bg-white rounded-2xl shadow p-6 space-y-4">
+            <h2 className="text-xl font-bold text-gray-800">2. Payment Method</h2>
 
             <fieldset className="grid sm:grid-cols-2 gap-3">
               <legend className="sr-only">Choose a payment method</legend>
 
               <label
-                className={`flex items-start gap-3 p-4 border cursor-pointer transition-colors ${
+                className={`flex items-start gap-3 p-4 rounded-xl border-2 cursor-pointer transition ${
                   paymentMethod === "cod"
-                    ? "border-stone-900 bg-stone-50"
-                    : "border-stone-200 hover:border-stone-400"
+                    ? "border-indigo-600 bg-indigo-50/40"
+                    : "border-gray-200 hover:border-gray-300"
                 }`}
               >
                 <input
@@ -324,19 +309,19 @@ function Checkout() {
                   value="cod"
                   checked={paymentMethod === "cod"}
                   onChange={() => setPaymentMethod("cod")}
-                  className="mt-1 accent-stone-900"
+                  className="mt-1 accent-indigo-600"
                 />
                 <div>
-                  <span className="font-semibold text-stone-900 text-sm block">Cash on Delivery</span>
-                  <span className="text-xs text-stone-500">Pay with cash when your order arrives</span>
+                  <span className="font-semibold text-gray-800 block">💵 Cash on Delivery</span>
+                  <span className="text-xs text-gray-500">Pay with cash when your order arrives</span>
                 </div>
               </label>
 
               <label
-                className={`flex items-start gap-3 p-4 border cursor-pointer transition-colors ${
+                className={`flex items-start gap-3 p-4 rounded-xl border-2 cursor-pointer transition ${
                   paymentMethod === "card"
-                    ? "border-stone-900 bg-stone-50"
-                    : "border-stone-200 hover:border-stone-400"
+                    ? "border-indigo-600 bg-indigo-50/40"
+                    : "border-gray-200 hover:border-gray-300"
                 }`}
               >
                 <input
@@ -345,23 +330,23 @@ function Checkout() {
                   value="card"
                   checked={paymentMethod === "card"}
                   onChange={() => setPaymentMethod("card")}
-                  className="mt-1 accent-stone-900"
+                  className="mt-1 accent-indigo-600"
                 />
                 <div>
-                  <span className="font-semibold text-stone-900 text-sm block">Card Payment</span>
-                  <span className="text-xs text-stone-500">Visa / Mastercard (Demo Sandbox)</span>
+                  <span className="font-semibold text-gray-800 block">💳 Card Payment</span>
+                  <span className="text-xs text-gray-500">Visa / Mastercard (Demo Sandbox)</span>
                 </div>
               </label>
             </fieldset>
 
             {paymentMethod === "card" && (
-              <div className="mt-4 p-4 bg-[#FAF9F6] border border-stone-200 space-y-4">
-                <p className="text-xs text-stone-600 bg-white border border-stone-200 px-3 py-2">
+              <div className="mt-4 p-4 rounded-xl bg-gray-50 border border-gray-200 space-y-4">
+                <p className="text-xs text-indigo-700 bg-indigo-50 border border-indigo-200 rounded-lg px-3 py-2">
                   🔒 Demo Card Checkout: Only the last 4 digits are saved for your order receipt. Full card numbers and CVV are never stored.
                 </p>
 
                 <div>
-                  <label htmlFor="cc-name" className="block text-xs uppercase tracking-[0.1em] font-medium text-stone-700 mb-1.5">
+                  <label htmlFor="cc-name" className="block text-sm font-medium text-gray-700 mb-1">
                     Name on Card *
                   </label>
                   <input
@@ -374,15 +359,15 @@ function Checkout() {
                     value={cardHolder}
                     onChange={(e) => setCardHolder(e.target.value)}
                     placeholder="Name as printed on card"
-                    className="w-full border border-stone-300 px-3.5 py-2.5 bg-white text-sm focus:outline-none focus:border-stone-900"
+                    className="w-full border border-gray-300 rounded-lg px-3.5 py-2.5 bg-white focus:outline-none focus:ring-2 focus:ring-indigo-500"
                   />
                   {fieldErrors.cardHolder && (
-                    <p className="text-red-600 text-xs mt-1">{fieldErrors.cardHolder}</p>
+                    <p className="text-red-500 text-xs mt-1">{fieldErrors.cardHolder}</p>
                   )}
                 </div>
 
                 <div>
-                  <label htmlFor="cc-number" className="block text-xs uppercase tracking-[0.1em] font-medium text-stone-700 mb-1.5">
+                  <label htmlFor="cc-number" className="block text-sm font-medium text-gray-700 mb-1">
                     Card Number *
                   </label>
                   <input
@@ -398,19 +383,19 @@ function Checkout() {
                     value={cardNumber}
                     onChange={(e) => setCardNumber(formatCardNumber(e.target.value))}
                     placeholder="4242 4242 4242 4242"
-                    className="w-full border border-stone-300 px-3.5 py-2.5 bg-white font-mono text-sm focus:outline-none focus:border-stone-900"
+                    className="w-full border border-gray-300 rounded-lg px-3.5 py-2.5 bg-white font-mono focus:outline-none focus:ring-2 focus:ring-indigo-500"
                   />
                   {fieldErrors.cardNumber && (
-                    <p className="text-red-600 text-xs mt-1">{fieldErrors.cardNumber}</p>
+                    <p className="text-red-500 text-xs mt-1">{fieldErrors.cardNumber}</p>
                   )}
                 </div>
 
                 <div className="grid grid-cols-2 gap-4">
                   <div>
-                    <label htmlFor="cc-exp" className="block text-xs uppercase tracking-[0.1em] font-medium text-stone-700">
+                    <label htmlFor="cc-exp" className="block text-sm font-medium text-gray-700">
                       Expiry Date *
                     </label>
-                    <span id="exp-hint" className="block text-xs text-stone-500 mb-1">
+                    <span id="exp-hint" className="block text-xs text-gray-500 mb-1">
                       Format: MM/YY
                     </span>
                     <input
@@ -426,18 +411,18 @@ function Checkout() {
                       value={expiry}
                       onChange={(e) => setExpiry(formatExpiry(e.target.value))}
                       placeholder="12/29"
-                      className="w-full border border-stone-300 px-3.5 py-2.5 bg-white font-mono text-sm focus:outline-none focus:border-stone-900"
+                      className="w-full border border-gray-300 rounded-lg px-3.5 py-2.5 bg-white font-mono focus:outline-none focus:ring-2 focus:ring-indigo-500"
                     />
                     {fieldErrors.expiry && (
-                      <p className="text-red-600 text-xs mt-1">{fieldErrors.expiry}</p>
+                      <p className="text-red-500 text-xs mt-1">{fieldErrors.expiry}</p>
                     )}
                   </div>
 
                   <div>
-                    <label htmlFor="cc-csc" className="block text-xs uppercase tracking-[0.1em] font-medium text-stone-700">
+                    <label htmlFor="cc-csc" className="block text-sm font-medium text-gray-700">
                       Security Code (CVV) *
                     </label>
-                    <span id="csc-hint" className="block text-xs text-stone-500 mb-1">
+                    <span id="csc-hint" className="block text-xs text-gray-500 mb-1">
                       3 or 4 digits on card
                     </span>
                     <input
@@ -454,10 +439,10 @@ function Checkout() {
                       value={cvv}
                       onChange={(e) => setCvv(e.target.value.replace(/\D/g, "").slice(0, 4))}
                       placeholder="123"
-                      className="w-full border border-stone-300 px-3.5 py-2.5 bg-white font-mono text-sm focus:outline-none focus:border-stone-900"
+                      className="w-full border border-gray-300 rounded-lg px-3.5 py-2.5 bg-white font-mono focus:outline-none focus:ring-2 focus:ring-indigo-500"
                     />
                     {fieldErrors.cvv && (
-                      <p className="text-red-600 text-xs mt-1">{fieldErrors.cvv}</p>
+                      <p className="text-red-500 text-xs mt-1">{fieldErrors.cvv}</p>
                     )}
                   </div>
                 </div>
@@ -467,80 +452,77 @@ function Checkout() {
         </div>
 
         {/* Right Column: Order Summary */}
-        <aside className="bg-white border border-stone-200 p-6 space-y-4 lg:sticky lg:top-28">
-          <h2 className="text-sm uppercase tracking-[0.14em] font-semibold text-stone-900 pb-3 border-b border-stone-100">
-            Order Summary ({totalItems})
-          </h2>
+        <aside className="bg-white rounded-2xl shadow p-6 space-y-4 lg:sticky lg:top-24">
+          <h2 className="text-xl font-bold text-gray-800">Order Summary ({totalItems})</h2>
 
-          <div className="divide-y divide-stone-100 max-h-72 overflow-y-auto pr-1">
+          <div className="divide-y divide-gray-100 max-h-72 overflow-y-auto pr-1">
             {cart.map((item) => (
               <div key={item.id} className="flex items-center gap-3 py-3">
                 <img
                   src={item.thumbnail}
                   alt={item.title}
-                  className="w-12 h-12 object-contain shrink-0 bg-[#F6F5F1] p-1"
+                  className="w-12 h-12 object-contain shrink-0"
                 />
                 <div className="flex-1 min-w-0">
-                  <p className="text-sm font-medium text-stone-900 truncate">{item.title}</p>
-                  <p className="text-xs text-stone-500">
-                    {formatPrice(item.price)} &times; {item.qty}
+                  <p className="text-sm font-medium text-gray-800 truncate">{item.title}</p>
+                  <p className="text-xs text-gray-500">
+                    ${Number(item.price).toFixed(2)} × {item.qty}
                   </p>
                 </div>
-                <p className="text-sm font-semibold text-stone-900">
-                  {formatPrice(item.price * item.qty)}
+                <p className="text-sm font-semibold text-gray-800">
+                  ${(item.price * item.qty).toFixed(2)}
                 </p>
               </div>
             ))}
           </div>
 
-          <div className="border-t border-stone-200 pt-4 space-y-2 text-sm">
-            <div className="flex justify-between text-stone-600">
+          <div className="border-t border-gray-100 pt-4 space-y-2 text-sm">
+            <div className="flex justify-between text-gray-600">
               <span>Subtotal</span>
-              <span>{formatPrice(totalPrice)}</span>
+              <span>${totalPrice.toFixed(2)}</span>
             </div>
-            <div className="flex justify-between text-stone-600">
+            <div className="flex justify-between text-gray-600">
               <span>Delivery Fee</span>
-              <span className="text-emerald-700 font-medium">Complimentary</span>
+              <span className="text-emerald-600 font-medium">Free</span>
             </div>
-            <div className="flex justify-between text-lg font-semibold text-stone-900 pt-2 border-t border-stone-200">
+            <div className="flex justify-between text-lg font-bold text-gray-800 pt-2 border-t border-gray-100">
               <span>Total</span>
-              <span>{formatPrice(totalPrice)}</span>
+              <span className="text-indigo-600">${totalPrice.toFixed(2)}</span>
             </div>
           </div>
 
           <button
             type="submit"
             disabled={isSubmitting}
-            className="w-full py-3.5 bg-stone-900 hover:bg-stone-800 disabled:bg-stone-300 text-white text-xs uppercase tracking-[0.16em] font-semibold cursor-pointer transition-colors"
+            className="w-full py-3 bg-indigo-600 hover:bg-indigo-700 disabled:bg-indigo-300 text-white rounded-xl font-semibold cursor-pointer"
           >
             {isSubmitting
               ? "Placing Order..."
               : paymentMethod === "card"
-              ? `Pay & Place Order — ${formatPrice(totalPrice)}`
-              : `Place Order (COD) — ${formatPrice(totalPrice)}`}
+              ? `Pay & Place Order — $${totalPrice.toFixed(2)}`
+              : `Place Order (COD) — $${totalPrice.toFixed(2)}`}
           </button>
         </aside>
       </form>
 
+      {/* Order Placed Confirmation Modal */}
       <Modal isOpen={Boolean(placedOrder)} onClose={() => navigate("/orders")}>
         <div className="text-center">
-          <p className="text-xs uppercase tracking-[0.18em] text-emerald-700 font-semibold mb-2">
-            Order Confirmed
-          </p>
-          <h2 className="text-xl font-semibold text-stone-900 mb-1">Thank You for Your Order</h2>
+          <p className="text-5xl mb-3">🎉</p>
+          <h2 className="text-xl font-bold text-gray-800 mb-1">Order Confirmed!</h2>
           {placedOrder && (
-            <div className="text-left bg-[#FAF9F6] border border-stone-200 p-4 my-4 text-sm space-y-1.5">
-              <p className="font-semibold text-stone-900">
-                Order #{placedOrder.id} &mdash; {formatPrice(placedOrder.total_price)}
+            <div className="text-left bg-gray-50 rounded-xl p-4 my-4 text-sm space-y-1.5">
+              <p className="font-bold text-indigo-600">
+                Order #{placedOrder.id} — ${Number(placedOrder.total_price).toFixed(2)}
               </p>
-              <p className="text-stone-700">
+              <p className="text-gray-700">
                 <span className="font-medium">Recipient:</span> {placedOrder.customer_name} ({placedOrder.phone})
               </p>
-              <p className="text-stone-700">
+              <p className="text-gray-700">
                 <span className="font-medium">Address:</span> {placedOrder.shipping_address}, {placedOrder.city}
                 {placedOrder.postal_code ? ` ${placedOrder.postal_code}` : ""}
               </p>
-              <p className="text-stone-700">
+              <p className="text-gray-700">
                 <span className="font-medium">Payment:</span>{" "}
                 {placedOrder.payment_method === "card"
                   ? `Card •••• ${placedOrder.card_last4} (Paid)`
@@ -553,14 +535,14 @@ function Checkout() {
             <button
               type="button"
               onClick={() => navigate("/orders")}
-              className="w-full py-2.5 bg-stone-900 hover:bg-stone-800 text-white text-xs uppercase tracking-[0.14em] cursor-pointer font-semibold"
+              className="w-full py-2.5 bg-indigo-600 hover:bg-indigo-700 text-white rounded-lg cursor-pointer font-semibold"
             >
               View My Orders
             </button>
             <button
               type="button"
               onClick={() => navigate("/")}
-              className="w-full py-2.5 border border-stone-300 hover:border-stone-900 text-stone-800 text-xs uppercase tracking-[0.14em] cursor-pointer font-semibold"
+              className="w-full py-2.5 bg-gray-100 hover:bg-gray-200 text-gray-700 rounded-lg cursor-pointer font-semibold"
             >
               Continue Shopping
             </button>

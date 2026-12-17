@@ -55,14 +55,11 @@ function Register() {
   });
 
   return (
-    <div className="max-w-sm mx-auto bg-white border border-stone-200 p-8 mt-8">
-      <p className="text-[0.6875rem] uppercase tracking-[0.18em] text-stone-500 text-center mb-1">
-        Join ShopLK
-      </p>
-      <h1 className="text-2xl font-semibold text-stone-900 mb-6 text-center">Create Account</h1>
+    <div className="max-w-sm mx-auto bg-white rounded-2xl shadow p-8 mt-10">
+      <h1 className="text-2xl font-bold text-gray-800 mb-6 text-center">Create Account</h1>
 
       {state.formError && (
-        <p className="mb-4 text-sm text-red-700 bg-red-50 border border-red-200 px-3 py-2 text-center">
+        <p className="mb-4 text-sm text-red-600 bg-red-50 border border-red-200 rounded-lg px-3 py-2 text-center">
           {state.formError}
         </p>
       )}
@@ -73,12 +70,11 @@ function Register() {
             name="username"
             defaultValue={state.username}
             autoFocus
-            autoComplete="username"
             placeholder="Username"
-            className="w-full border border-stone-300 px-4 py-2.5 text-sm focus:outline-none focus:border-stone-900"
+            className="w-full border border-gray-300 rounded-lg px-4 py-2 focus:outline-none focus:ring-2 focus:ring-indigo-500"
           />
           {state.errors.username && (
-            <p className="text-red-600 text-xs mt-1">{state.errors.username}</p>
+            <p className="text-red-500 text-sm mt-1">{state.errors.username}</p>
           )}
         </div>
 
@@ -87,12 +83,11 @@ function Register() {
             name="email"
             type="email"
             defaultValue={state.email}
-            autoComplete="email"
             placeholder="Email address"
-            className="w-full border border-stone-300 px-4 py-2.5 text-sm focus:outline-none focus:border-stone-900"
+            className="w-full border border-gray-300 rounded-lg px-4 py-2 focus:outline-none focus:ring-2 focus:ring-indigo-500"
           />
           {state.errors.email && (
-            <p className="text-red-600 text-xs mt-1">{state.errors.email}</p>
+            <p className="text-red-500 text-sm mt-1">{state.errors.email}</p>
           )}
         </div>
 
@@ -100,12 +95,11 @@ function Register() {
           <input
             name="password"
             type="password"
-            autoComplete="new-password"
             placeholder="Password (min 6 characters)"
-            className="w-full border border-stone-300 px-4 py-2.5 text-sm focus:outline-none focus:border-stone-900"
+            className="w-full border border-gray-300 rounded-lg px-4 py-2 focus:outline-none focus:ring-2 focus:ring-indigo-500"
           />
           {state.errors.password && (
-            <p className="text-red-600 text-xs mt-1">{state.errors.password}</p>
+            <p className="text-red-500 text-sm mt-1">{state.errors.password}</p>
           )}
         </div>
 
@@ -113,32 +107,31 @@ function Register() {
           <input
             name="confirmPassword"
             type="password"
-            autoComplete="new-password"
             placeholder="Confirm Password"
-            className="w-full border border-stone-300 px-4 py-2.5 text-sm focus:outline-none focus:border-stone-900"
+            className="w-full border border-gray-300 rounded-lg px-4 py-2 focus:outline-none focus:ring-2 focus:ring-indigo-500"
           />
           {state.errors.confirmPassword && (
-            <p className="text-red-600 text-xs mt-1">{state.errors.confirmPassword}</p>
+            <p className="text-red-500 text-sm mt-1">{state.errors.confirmPassword}</p>
           )}
         </div>
 
         <button
           type="submit"
           disabled={isPending}
-          className="bg-stone-900 hover:bg-stone-800 disabled:bg-stone-300 text-white py-3 text-xs uppercase tracking-[0.16em] font-semibold cursor-pointer"
+          className="bg-indigo-600 hover:bg-indigo-700 disabled:bg-indigo-300 text-white py-2 rounded-lg font-semibold cursor-pointer"
         >
-          {isPending ? "Creating account..." : "Create Account"}
+          {isPending ? "Creating account..." : "Register"}
         </button>
       </form>
 
-      <p className="text-sm text-stone-600 text-center mt-5">
+      <p className="text-sm text-gray-600 text-center mt-5">
         Already have an account?{" "}
         <Link
           to="/login"
           state={{ from }}
-          className="text-stone-900 hover:underline font-semibold"
+          className="text-indigo-600 hover:underline font-semibold"
         >
-          Sign In
+          Login
         </Link>
       </p>
     </div>

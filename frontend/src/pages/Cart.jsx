@@ -1,21 +1,15 @@
 import { Link } from "react-router";
 import { useCart } from "../context/CartContext";
-import { useCurrency } from "../context/CurrencyContext";
 
 function Cart() {
   const { cart, dispatch, totalPrice, totalItems } = useCart();
-  const { formatPrice } = useCurrency();
 
   if (cart.length === 0) {
     return (
-      <div className="text-center py-24 bg-white border border-stone-200 p-8">
-        <p className="text-xs uppercase tracking-[0.18em] text-stone-500 mb-2">Shopping Bag</p>
-        <p className="text-2xl font-semibold text-stone-900 mb-5">Your Bag Is Empty</p>
-        <Link
-          to="/"
-          className="inline-block bg-stone-900 hover:bg-stone-800 text-white px-6 py-3 text-xs uppercase tracking-[0.14em] font-semibold"
-        >
-          Explore Collection &rarr;
+      <div className="text-center py-20">
+        <p className="text-2xl text-gray-500 mb-4">Your Cart Is Empty 🛒</p>
+        <Link to="/" className="text-indigo-600 hover:underline font-semibold">
+          Start Shopping →
         </Link>
       </div>
     );
@@ -23,71 +17,55 @@ function Cart() {
 
   return (
     <div>
-      <div className="pb-4 border-b border-stone-200 mb-6 flex items-end justify-between">
-        <div>
-          <p className="text-[0.6875rem] uppercase tracking-[0.18em] text-stone-500 font-medium mb-1">
-            Review Selection
-          </p>
-          <h1 className="text-2xl sm:text-3xl font-semibold tracking-tight text-stone-900">
-            Your Bag ({totalItems})
-          </h1>
-        </div>
-        <Link to="/" className="text-xs uppercase tracking-[0.12em] text-stone-600 hover:text-stone-900 underline">
-          Continue Shopping
-        </Link>
-      </div>
+      <h1 className="text-3xl font-bold text-gray-800 mb-6">Your Cart ({totalItems})</h1>
 
-      <div className="bg-white border border-stone-200 divide-y divide-stone-200">
+      <div className="bg-white rounded-xl shadow divide-y divide-gray-100">
         {cart.map((item) => {
           const atMaxStock = typeof item.stock === "number" && item.qty >= item.stock;
           return (
-            <div key={item.id} className="flex flex-wrap sm:flex-nowrap items-center gap-4 p-4 sm:p-5">
-              <div className="bg-[#F6F5F1] p-2 shrink-0">
-                <img src={item.thumbnail} alt={item.title} className="w-16 h-16 object-contain" />
-              </div>
+            <div key={item.id} className="flex flex-wrap sm:flex-nowrap items-center gap-4 p-4">
+              <img src={item.thumbnail} alt={item.title} className="w-16 h-16 object-contain" />
 
               <div className="flex-1 min-w-36">
                 <Link
                   to={`/products/${item.id}`}
-                  className="font-semibold text-stone-900 hover:underline"
+                  className="font-semibold text-gray-800 hover:text-indigo-600"
                 >
                   {item.title}
                 </Link>
-                <p className="text-sm text-stone-500">{formatPrice(item.price)}</p>
+                <p className="text-gray-500">${Number(item.price).toFixed(2)}</p>
                 {typeof item.stock === "number" && (
-                  <p className="text-xs text-stone-400">Available stock: {item.stock}</p>
+                  <p className="text-xs text-gray-400">Available stock: {item.stock}</p>
                 )}
               </div>
 
-              <div className="inline-flex items-center border border-stone-300">
+              <div className="flex items-center gap-2">
                 <button
                   onClick={() => dispatch({ type: "CHANGE_QTY", id: item.id, amount: -1 })}
                   aria-label="Decrease quantity"
-                  className="w-8 h-8 hover:bg-stone-100 cursor-pointer font-semibold"
+                  className="w-8 h-8 bg-gray-100 hover:bg-gray-200 rounded cursor-pointer font-bold"
                 >
                   −
                 </button>
-                <span className="w-8 text-center text-sm font-semibold border-x border-stone-200">
-                  {item.qty}
-                </span>
+                <span className="w-8 text-center font-semibold">{item.qty}</span>
                 <button
                   onClick={() => dispatch({ type: "CHANGE_QTY", id: item.id, amount: 1 })}
                   disabled={atMaxStock}
                   aria-label="Increase quantity"
-                  className="w-8 h-8 hover:bg-stone-100 disabled:opacity-40 cursor-pointer font-semibold"
+                  className="w-8 h-8 bg-gray-100 hover:bg-gray-200 disabled:opacity-40 rounded cursor-pointer font-bold"
                 >
                   +
                 </button>
               </div>
 
-              <p className="w-28 text-right font-semibold text-stone-900">
-                {formatPrice(item.price * item.qty)}
+              <p className="w-24 text-right font-semibold text-gray-800">
+                ${(item.price * item.qty).toFixed(2)}
               </p>
 
               <button
                 onClick={() => dispatch({ type: "REMOVE", id: item.id })}
-                aria-label="Remove from bag"
-                className="text-stone-400 hover:text-red-600 cursor-pointer p-2 font-bold"
+                aria-label="Remove from cart"
+                className="text-red-500 hover:text-red-700 cursor-pointer p-2 font-bold"
               >
                 ✕
               </button>
@@ -96,29 +74,27 @@ function Cart() {
         })}
       </div>
 
-      <div className="mt-6 bg-white border border-stone-200 p-6 flex flex-col sm:flex-row items-center justify-between gap-4">
+      <div className="mt-6 bg-white rounded-xl shadow p-6 flex flex-col sm:flex-row items-center justify-between gap-4">
         <div>
-          <p className="text-xs uppercase tracking-[0.12em] text-stone-500 mb-1">
-            Complimentary island-wide delivery
-          </p>
-          <p className="text-2xl font-semibold text-stone-900">
-            Total: <span>{formatPrice(totalPrice)}</span>
+          <p className="text-sm text-gray-500">Free island-wide delivery included</p>
+          <p className="text-2xl font-bold">
+            Total: <span className="text-indigo-600">${totalPrice.toFixed(2)}</span>
           </p>
         </div>
 
         <div className="flex gap-3">
           <button
             onClick={() => dispatch({ type: "CLEAR" })}
-            className="px-4 py-3 border border-stone-300 hover:border-stone-900 cursor-pointer text-xs uppercase tracking-[0.12em] text-stone-700 font-semibold"
+            className="px-4 py-2.5 bg-gray-100 hover:bg-gray-200 rounded-lg cursor-pointer text-gray-700 font-medium"
           >
-            Clear Bag
+            Clear Cart
           </button>
 
           <Link
             to="/checkout"
-            className="px-6 py-3 bg-stone-900 hover:bg-stone-800 text-white text-xs uppercase tracking-[0.14em] font-semibold"
+            className="px-6 py-2.5 bg-indigo-600 hover:bg-indigo-700 text-white rounded-lg font-semibold"
           >
-            Proceed to Checkout &rarr;
+            Proceed to Checkout →
           </Link>
         </div>
       </div>

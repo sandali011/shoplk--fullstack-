@@ -22,10 +22,10 @@ export function StarMeter({ value = 0, max = 5, size = "1.1rem", count = null, s
       >
         {formatted} out of {max}
       </meter>
-      <span id={labelId} className="text-xs text-stone-600 font-medium">
+      <span id={labelId} className="text-xs text-gray-600 font-medium">
         {showValue && <span>{formatted}</span>}
         {count !== null && count !== undefined && (
-          <span className="text-stone-400 ml-1">
+          <span className="text-gray-400 ml-1">
             ({count} {count === 1 ? "review" : "reviews"})
           </span>
         )}
@@ -65,7 +65,7 @@ export function StarRatingInput({
 
   return (
     <div className="flex flex-col gap-1">
-      <label htmlFor={inputId} className="text-xs uppercase tracking-[0.12em] font-medium text-stone-700">
+      <label htmlFor={inputId} className="text-sm font-medium text-gray-700">
         {label}
       </label>
       <div className="flex items-center gap-3">
@@ -95,7 +95,7 @@ export function StarRatingInput({
           onPointerCancel={clearPreview}
           onBlur={clearPreview}
         />
-        <output htmlFor={inputId} aria-hidden="true" className="text-sm font-semibold text-stone-800">
+        <output htmlFor={inputId} aria-hidden="true" className="text-sm font-semibold text-amber-600">
           {value} / {max}
         </output>
       </div>

@@ -1,5 +1,5 @@
 import { lazy, Suspense } from "react";
-import { Routes, Route, useLocation, Link } from "react-router";
+import { Routes, Route, useLocation } from "react-router";
 import Navbar from "./components/Navbar";
 import ProtectedRoute from "./components/ProtectedRoute";
 import ErrorBoundary from "./components/ErrorBoundary";
@@ -15,21 +15,19 @@ const NotFound = lazy(() => import("./pages/NotFound"));
 
 function PageLoader() {
   return (
-    <div className="flex justify-center py-24">
-      <div className="w-8 h-8 border-2 border-stone-300 border-t-stone-900 rounded-full animate-spin" />
+    <div className="flex justify-center py-20">
+      <div className="w-10 h-10 border-4 border-indigo-200 border-t-indigo-600 rounded-full animate-spin" />
     </div>
   );
 }
 
 function App() {
   const location = useLocation();
-  const isHome = location.pathname === "/";
 
   return (
-    <div className="min-h-screen flex flex-col bg-[#FAF9F6] text-stone-900">
+    <div className="min-h-screen bg-gray-50">
       <Navbar />
-
-      <main className={isHome ? "flex-1" : "flex-1 max-w-6xl w-full mx-auto px-4 sm:px-6 py-10"}>
+      <main className="max-w-6xl mx-auto px-4 py-8">
         <ErrorBoundary key={location.pathname}>
           <Suspense fallback={<PageLoader />}>
             <Routes>
@@ -70,27 +68,6 @@ function App() {
           </Suspense>
         </ErrorBoundary>
       </main>
-
-      <footer className="border-t border-stone-200 bg-white mt-16">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-stone-500">
-          <div className="flex items-center gap-3">
-            <span className="font-semibold tracking-[0.2em] uppercase text-stone-900">SHOPLK</span>
-            <span>&middot;</span>
-            <span>Curated Lifestyle &amp; Everyday Luxury</span>
-          </div>
-          <div className="flex items-center gap-6 uppercase tracking-[0.12em]">
-            <Link to="/" className="hover:text-stone-900">
-              Catalog
-            </Link>
-            <Link to="/cart" className="hover:text-stone-900">
-              Bag
-            </Link>
-            <Link to="/orders" className="hover:text-stone-900">
-              Orders
-            </Link>
-          </div>
-        </div>
-      </footer>
     </div>
   );
 }
