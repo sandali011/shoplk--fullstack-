@@ -17,15 +17,15 @@ class ErrorBoundary extends Component {
   render() {
     if (this.state.hasError) {
       return (
-        <div className="text-center py-20">
-          <p className="text-5xl mb-4">😢</p>
-          <h2 className="text-2xl font-bold text-gray-800 mb-2">Error!</h2>
-          <p className="text-gray-500 mb-6">{this.state.message}</p>
+        <div className="text-center py-24 bg-white border border-stone-200 p-8">
+          <p className="text-xs uppercase tracking-[0.18em] text-red-600 mb-2">Unexpected Error</p>
+          <h2 className="text-2xl font-semibold text-stone-900 mb-2">Something went wrong</h2>
+          <p className="text-sm text-stone-500 mb-6">{this.state.message}</p>
           <button
             onClick={() => window.location.reload()}
-            className="bg-indigo-600 hover:bg-indigo-700 text-white px-6 py-2 rounded-lg cursor-pointer"
+            className="bg-stone-900 hover:bg-stone-800 text-white px-6 py-3 text-xs uppercase tracking-[0.14em] font-semibold cursor-pointer"
           >
-            Reload the Page
+            Reload Page
           </button>
         </div>
       );
