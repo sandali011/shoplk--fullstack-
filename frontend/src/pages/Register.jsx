@@ -57,12 +57,14 @@ function Register() {
       badge="New Member"
       heading={
         <>
-          Join ShopLK. <span className="text-amber-300">Start Shopping.</span>
+          Curated luxury,
+          <br />
+          <span className="text-amber-300">delivered to you.</span>
         </>
       }
-      subheading="Create your free account to rate products, checkout with COD or Card, and manage orders."
-      title="Create Account"
-      subtitle="Fill in your details below to set up your ShopLK account."
+      subheading="Create your free ShopLK account to review products, track orders, and check out in seconds."
+      title="Create your account"
+      subtitle="Join ShopLK today — it takes less than a minute."
       footer={
         <p className="text-sm text-gray-600">
           Already have an account?{" "}
@@ -71,7 +73,7 @@ function Register() {
             state={{ from }}
             className="text-indigo-600 hover:text-indigo-700 hover:underline font-semibold"
           >
-            Sign In
+            Sign in
           </Link>
         </p>
       }
@@ -93,21 +95,32 @@ function Register() {
           >
             Username
           </label>
-          <input
-            id="register-username"
-            name="username"
-            type="text"
-            defaultValue={state.username}
-            autoFocus
-            autoComplete="username"
-            spellCheck={false}
-            autoCapitalize="none"
-            autoCorrect="off"
-            enterKeyHint="next"
-            required
-            placeholder="Choose a username"
-            className="w-full bg-gray-50 focus:bg-white border border-gray-200 rounded-xl px-4 py-2.5 text-sm text-gray-900 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 transition-colors"
-          />
+          <div className="relative">
+            <span
+              aria-hidden="true"
+              className="absolute inset-y-0 left-0 pl-3.5 flex items-center text-gray-400 pointer-events-none"
+            >
+              <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth="1.8">
+                <circle cx="12" cy="8" r="4" />
+                <path strokeLinecap="round" d="M5 20a7 7 0 0114 0" />
+              </svg>
+            </span>
+            <input
+              id="register-username"
+              name="username"
+              type="text"
+              defaultValue={state.username}
+              autoFocus
+              autoComplete="username"
+              spellCheck={false}
+              autoCapitalize="none"
+              autoCorrect="off"
+              enterKeyHint="next"
+              required
+              placeholder="Choose a username"
+              className="w-full bg-gray-50 focus:bg-white border border-gray-200 rounded-xl pl-10 pr-4 py-2.5 text-sm text-gray-900 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 transition-colors"
+            />
+          </div>
           {state.errors.username && (
             <p className="text-red-500 text-xs mt-1">{state.errors.username}</p>
           )}
@@ -120,18 +133,28 @@ function Register() {
           >
             Email Address
           </label>
-          <input
-            id="register-email"
-            name="email"
-            type="email"
-            defaultValue={state.email}
-            autoComplete="email"
-            spellCheck={false}
-            enterKeyHint="next"
-            required
-            placeholder="you@example.com"
-            className="w-full bg-gray-50 focus:bg-white border border-gray-200 rounded-xl px-4 py-2.5 text-sm text-gray-900 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 transition-colors"
-          />
+          <div className="relative">
+            <span
+              aria-hidden="true"
+              className="absolute inset-y-0 left-0 pl-3.5 flex items-center text-gray-400 pointer-events-none"
+            >
+              <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth="1.8">
+                <path strokeLinecap="round" strokeLinejoin="round" d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z" />
+              </svg>
+            </span>
+            <input
+              id="register-email"
+              name="email"
+              type="email"
+              defaultValue={state.email}
+              autoComplete="email"
+              spellCheck={false}
+              enterKeyHint="next"
+              required
+              placeholder="you@example.com"
+              className="w-full bg-gray-50 focus:bg-white border border-gray-200 rounded-xl pl-10 pr-4 py-2.5 text-sm text-gray-900 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 transition-colors"
+            />
+          </div>
           {state.errors.email && (
             <p className="text-red-500 text-xs mt-1">{state.errors.email}</p>
           )}
@@ -145,6 +168,15 @@ function Register() {
             Password
           </label>
           <div className="relative">
+            <span
+              aria-hidden="true"
+              className="absolute inset-y-0 left-0 pl-3.5 flex items-center text-gray-400 pointer-events-none"
+            >
+              <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth="1.8">
+                <rect x="4" y="11" width="16" height="9" rx="2" />
+                <path strokeLinecap="round" d="M8 11V7a4 4 0 118 0v4" />
+              </svg>
+            </span>
             <input
               id="register-password"
               name="password"
@@ -154,7 +186,7 @@ function Register() {
               enterKeyHint="done"
               required
               placeholder="At least 6 characters"
-              className="w-full bg-gray-50 focus:bg-white border border-gray-200 rounded-xl pl-4 pr-11 py-2.5 text-sm text-gray-900 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 transition-colors"
+              className="w-full bg-gray-50 focus:bg-white border border-gray-200 rounded-xl pl-10 pr-11 py-2.5 text-sm text-gray-900 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 transition-colors"
             />
             <button
               type="button"
@@ -183,9 +215,9 @@ function Register() {
         <button
           type="submit"
           disabled={isPending}
-          className="mt-2 bg-indigo-600 hover:bg-indigo-700 disabled:bg-indigo-300 text-white py-3 rounded-xl font-semibold text-sm shadow-sm shadow-indigo-600/20 cursor-pointer transition-colors"
+          className="mt-2 bg-indigo-600 hover:bg-indigo-700 disabled:bg-indigo-300 text-white py-3 rounded-xl font-semibold text-sm shadow-md shadow-indigo-600/25 cursor-pointer transition-colors"
         >
-          {isPending ? "Creating account..." : "Create Account"}
+          {isPending ? "Creating account..." : "Create Account →"}
         </button>
       </form>
     </AuthLayout>

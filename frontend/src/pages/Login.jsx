@@ -50,12 +50,14 @@ function Login() {
       badge="Member Access"
       heading={
         <>
-          Shop Smarter. <span className="text-amber-300">Live Stylish.</span>
+          Every great find
+          <br />
+          <span className="text-amber-300">starts with a click.</span>
         </>
       }
-      subheading="Sign in to track your orders, save your bag, and enjoy fast checkout across Sri Lanka."
-      title="Welcome Back"
-      subtitle="Please enter your credentials to sign in to your account."
+      subheading="Log in to track your orders, manage your bag, and enjoy fast island-wide delivery."
+      title="Log in to your account"
+      subtitle="Welcome back! Enter your details below."
       footer={
         <p className="text-sm text-gray-600">
           Don&apos;t have an account?{" "}
@@ -64,7 +66,7 @@ function Login() {
             state={{ from }}
             className="text-indigo-600 hover:text-indigo-700 hover:underline font-semibold"
           >
-            Create Account
+            Sign up
           </Link>
         </p>
       }
@@ -86,21 +88,31 @@ function Login() {
           >
             Username or Email
           </label>
-          <input
-            id="login-identifier"
-            name="identifier"
-            type="text"
-            defaultValue={state.identifier}
-            autoFocus
-            autoComplete="username"
-            spellCheck={false}
-            autoCapitalize="none"
-            autoCorrect="off"
-            enterKeyHint="next"
-            required
-            placeholder="Enter username or email"
-            className="w-full bg-gray-50 focus:bg-white border border-gray-200 rounded-xl px-4 py-2.5 text-sm text-gray-900 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 transition-colors"
-          />
+          <div className="relative">
+            <span
+              aria-hidden="true"
+              className="absolute inset-y-0 left-0 pl-3.5 flex items-center text-gray-400 pointer-events-none"
+            >
+              <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth="1.8">
+                <path strokeLinecap="round" strokeLinejoin="round" d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z" />
+              </svg>
+            </span>
+            <input
+              id="login-identifier"
+              name="identifier"
+              type="text"
+              defaultValue={state.identifier}
+              autoFocus
+              autoComplete="username"
+              spellCheck={false}
+              autoCapitalize="none"
+              autoCorrect="off"
+              enterKeyHint="next"
+              required
+              placeholder="Enter username or email"
+              className="w-full bg-gray-50 focus:bg-white border border-gray-200 rounded-xl pl-10 pr-4 py-2.5 text-sm text-gray-900 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 transition-colors"
+            />
+          </div>
           {state.errors.identifier && (
             <p className="text-red-500 text-xs mt-1">{state.errors.identifier}</p>
           )}
@@ -114,6 +126,15 @@ function Login() {
             Password
           </label>
           <div className="relative">
+            <span
+              aria-hidden="true"
+              className="absolute inset-y-0 left-0 pl-3.5 flex items-center text-gray-400 pointer-events-none"
+            >
+              <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth="1.8">
+                <rect x="4" y="11" width="16" height="9" rx="2" />
+                <path strokeLinecap="round" d="M8 11V7a4 4 0 118 0v4" />
+              </svg>
+            </span>
             <input
               id="login-password"
               name="password"
@@ -122,7 +143,7 @@ function Login() {
               enterKeyHint="done"
               required
               placeholder="Enter your password"
-              className="w-full bg-gray-50 focus:bg-white border border-gray-200 rounded-xl pl-4 pr-11 py-2.5 text-sm text-gray-900 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 transition-colors"
+              className="w-full bg-gray-50 focus:bg-white border border-gray-200 rounded-xl pl-10 pr-11 py-2.5 text-sm text-gray-900 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 transition-colors"
             />
             <button
               type="button"
@@ -151,9 +172,9 @@ function Login() {
         <button
           type="submit"
           disabled={isPending}
-          className="mt-2 bg-indigo-600 hover:bg-indigo-700 disabled:bg-indigo-300 text-white py-3 rounded-xl font-semibold text-sm shadow-sm shadow-indigo-600/20 cursor-pointer transition-colors"
+          className="mt-2 bg-indigo-600 hover:bg-indigo-700 disabled:bg-indigo-300 text-white py-3 rounded-xl font-semibold text-sm shadow-md shadow-indigo-600/25 cursor-pointer transition-colors"
         >
-          {isPending ? "Signing in..." : "Sign In"}
+          {isPending ? "Signing in..." : "Sign In →"}
         </button>
       </form>
     </AuthLayout>
