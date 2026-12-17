@@ -97,7 +97,7 @@ function Home() {
 
         <div className="relative z-10 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-16 lg:py-24">
           <div className="max-w-xl space-y-6">
-            <span className="inline-block border border-white/25 bg-black/35 backdrop-blur-sm px-3.5 py-1.5 text-[0.6875rem] font-medium tracking-[0.18em] uppercase text-stone-200">
+            <span className="inline-block border border-white/30 bg-[#1c1b19]/80 px-3.5 py-1.5 text-[0.6875rem] font-semibold tracking-[0.18em] uppercase text-white">
               Collection 01 &mdash; Curated Essentials
             </span>
 
@@ -125,7 +125,7 @@ function Home() {
               <button
                 type="button"
                 onClick={() => scrollToCatalog("rating")}
-                className="border border-white/50 bg-black/25 hover:bg-white/15 backdrop-blur-sm text-white px-6 py-3.5 text-xs font-semibold tracking-[0.16em] uppercase transition-colors cursor-pointer"
+                className="border border-white/55 bg-black/40 hover:bg-white/15 text-white px-6 py-3.5 text-xs font-semibold tracking-[0.16em] uppercase transition-colors cursor-pointer"
               >
                 Explore Top Rated
               </button>
@@ -212,7 +212,7 @@ function Home() {
 
         {/* Quick Category Pills */}
         {!loading && !error && categories.length > 1 && (
-          <div className="flex items-center gap-2 overflow-x-auto pb-3 mb-6">
+          <div className="flex items-center gap-2 overflow-x-auto sm:flex-wrap sm:overflow-visible pb-3 mb-6">
             {categories.map((c) => {
               const active = category === c;
               return (
