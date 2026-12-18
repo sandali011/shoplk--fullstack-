@@ -1,5 +1,6 @@
 import { useState } from "react";
-import { Link } from "react-router";
+import { Link, useNavigate } from "react-router";
+import { useAuth } from "../context/AuthContext";
 import { useCart } from "../context/CartContext";
 import Modal from "./Modal";
 import { StarMeter } from "./StarRating";
@@ -26,19 +27,31 @@ function getStockBadge(stock) {
 function ProductCard({ product }) {
   const [showAdded, setShowAdded] = useState(false);
 
-  const { dispatch } = useCart();
+  const { user } = useAuth();
+  const { dispatch, savePendingItem } = useCart();
+  const navigate = useNavigate();
   const stockBadge = getStockBadge(product.stock);
 
   function handleAdd() {
+    const cartProduct = {
+      id: product.id,
+      title: product.title,
+      price: product.price,
+      thumbnail: product.thumbnail,
+      stock: product.stock,
+    };
+
+    if (!user) {
+      savePendingItem(cartProduct, 1);
+      navigate("/register", {
+        state: { from: "/cart", pendingProductTitle: product.title },
+      });
+      return;
+    }
+
     dispatch({
       type: "ADD",
-      product: {
-        id: product.id,
-        title: product.title,
-        price: product.price,
-        thumbnail: product.thumbnail,
-        stock: product.stock,
-      },
+      product: cartProduct,
       qty: 1,
     });
     setShowAdded(true);

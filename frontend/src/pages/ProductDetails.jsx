@@ -11,7 +11,7 @@ function ProductDetails() {
   const { id } = useParams();
   const navigate = useNavigate();
   const { user, token } = useAuth();
-  const { dispatch } = useCart();
+  const { dispatch, savePendingItem } = useCart();
 
   const { data: fetchedProduct, loading, error } = useFetch(`${API_BASE_URL}/api/products/${id}`);
   const [ratingOverride, setRatingOverride] = useState(null);
@@ -86,15 +86,25 @@ function ProductDetails() {
   const existingUserReview = user ? reviews.find((r) => r.user_id === user.id) : null;
 
   function handleAdd() {
+    const cartProduct = {
+      id: product.id,
+      title: product.title,
+      price: product.price,
+      thumbnail: product.thumbnail,
+      stock: product.stock,
+    };
+
+    if (!user) {
+      savePendingItem(cartProduct, clampedQty);
+      navigate("/register", {
+        state: { from: "/cart", pendingProductTitle: product.title },
+      });
+      return;
+    }
+
     dispatch({
       type: "ADD",
-      product: {
-        id: product.id,
-        title: product.title,
-        price: product.price,
-        thumbnail: product.thumbnail,
-        stock: product.stock,
-      },
+      product: cartProduct,
       qty: clampedQty,
     });
     setShowAdded(true);

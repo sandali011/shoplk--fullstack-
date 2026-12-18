@@ -1,15 +1,20 @@
 import { useState, useActionState } from "react";
 import { Link, useNavigate, useLocation } from "react-router";
 import { useAuth } from "../context/AuthContext";
+import { useCart } from "../context/CartContext";
+import { getPendingCartItem } from "../utils/pendingCart";
 import AuthLayout from "../components/AuthLayout";
 
 function Register() {
   const { register } = useAuth();
+  const { consumePendingItem } = useCart();
   const navigate = useNavigate();
   const location = useLocation();
   const [showPassword, setShowPassword] = useState(false);
 
-  const from = location.state?.from || "/";
+  const pendingTitle =
+    location.state?.pendingProductTitle || getPendingCartItem()?.product?.title || "";
+  const from = location.state?.from || (pendingTitle ? "/cart" : "/");
 
   async function registerAction(prevState, formData) {
     const username = String(formData.get("username") || "").trim();
@@ -33,7 +38,8 @@ function Register() {
 
     try {
       await register(username, email, password);
-      navigate(from, { replace: true });
+      const addedPending = consumePendingItem();
+      navigate(addedPending ? "/cart" : from, { replace: true });
       return { errors: {}, username: "", email: "", formError: "" };
     } catch (err) {
       return {
@@ -70,7 +76,7 @@ function Register() {
           Already have an account?{" "}
           <Link
             to="/login"
-            state={{ from }}
+            state={{ from, pendingProductTitle: pendingTitle }}
             className="text-indigo-600 hover:text-indigo-700 hover:underline font-semibold"
           >
             Sign in
@@ -78,6 +84,13 @@ function Register() {
         </p>
       }
     >
+      {pendingTitle && !state.formError && (
+        <div className="mb-4 text-xs sm:text-sm text-indigo-800 bg-indigo-50 border border-indigo-200 rounded-xl px-4 py-2.5">
+          🛍️ Create a free account to add{" "}
+          <span className="font-semibold">&quot;{pendingTitle}&quot;</span> to your cart.
+        </div>
+      )}
+
       {state.formError && (
         <p
           role="alert"

@@ -1,4 +1,9 @@
-import { createContext, useContext, useReducer, useEffect } from "react";
+import { createContext, useContext, useReducer, useEffect, useCallback } from "react";
+import {
+  savePendingCartItem,
+  getPendingCartItem,
+  clearPendingCartItem,
+} from "../utils/pendingCart";
 
 const CartContext = createContext(null);
 
@@ -63,11 +68,36 @@ export function CartProvider({ children }) {
     localStorage.setItem("cart", JSON.stringify(cart));
   }, [cart]);
 
+  const savePendingItem = useCallback((product, qty = 1) => {
+    savePendingCartItem(product, qty);
+  }, []);
+
+  const consumePendingItem = useCallback(() => {
+    const pending = getPendingCartItem();
+    if (!pending?.product) return false;
+    clearPendingCartItem();
+    dispatch({
+      type: "ADD",
+      product: pending.product,
+      qty: pending.qty || 1,
+    });
+    return true;
+  }, []);
+
   const totalItems = cart.reduce((sum, item) => sum + item.qty, 0);
   const totalPrice = cart.reduce((sum, item) => sum + item.price * item.qty, 0);
 
   return (
-    <CartContext.Provider value={{ cart, dispatch, totalItems, totalPrice }}>
+    <CartContext.Provider
+      value={{
+        cart,
+        dispatch,
+        totalItems,
+        totalPrice,
+        savePendingItem,
+        consumePendingItem,
+      }}
+    >
       {children}
     </CartContext.Provider>
   );

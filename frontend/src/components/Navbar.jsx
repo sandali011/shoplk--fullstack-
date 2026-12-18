@@ -4,10 +4,15 @@ import { useCart } from "../context/CartContext";
 
 function Navbar() {
   const { user, logout } = useAuth();
-  const { totalItems } = useCart();
+  const { totalItems, dispatch } = useCart();
 
   const linkClass = ({ isActive }) =>
     isActive ? "text-indigo-600 font-semibold" : "text-gray-600 hover:text-indigo-600";
+
+  function handleLogout() {
+    logout();
+    dispatch({ type: "CLEAR" });
+  }
 
   return (
     <nav className="bg-white shadow sticky top-0 z-30">
@@ -23,7 +28,7 @@ function Navbar() {
 
           <NavLink to="/cart" className={linkClass}>
             Cart
-            {totalItems > 0 && (
+            {user && totalItems > 0 && (
               <span className="ml-1 bg-indigo-600 text-white text-xs rounded-full px-2 py-0.5">
                 {totalItems}
               </span>
@@ -42,7 +47,7 @@ function Navbar() {
                 Hi, {user.username || user.name}
               </span>
               <button
-                onClick={logout}
+                onClick={handleLogout}
                 className="text-sm bg-gray-100 hover:bg-gray-200 px-3 py-1.5 rounded cursor-pointer"
               >
                 Logout
